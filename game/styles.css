@@ -1,0 +1,29 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #04070e;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", "Trebuchet MS", Tahoma, sans-serif;
+}
+#stage {
+  width: 1024px;
+  height: 640px;
+  flex: 0 0 auto;
+  transform-origin: center center;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+}
+#game {
+  display: block;
+  width: 1024px;
+  height: 640px;
+  background: #070c18;
+  outline: none;
+  cursor: crosshair;
+}
