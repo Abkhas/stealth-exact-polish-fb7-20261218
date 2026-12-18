@@ -58,6 +58,7 @@ export function enterOnRounds(S, w, quiet) {
   if (!quiet && w.state === 'WARY' && w.maxSusp >= 55 && !w.alertSeen) {
     setBadge(S, 'nearMiss', 3.0);
     S.flags.everNearMiss = true;
+    S.nearMiss = { name: w.name, peak: Math.round(w.maxSusp), t: S.time };
     S.alarm = clamp(S.alarm + TUNE.nearMissAlarm, 0, 100);
     addToast(S, `NEAR MISS — ${w.name} almost had you. Alarm +${TUNE.nearMissAlarm}`, PAL.amber, 2.2);
     for (const o of S.wardens) {
@@ -69,7 +70,6 @@ export function enterOnRounds(S, w, quiet) {
   w.investigate = null;
   w.pathKey = null;
   w.path = null;
-  w.susp = Math.min(w.susp, 12);
   w.maxSusp = 0;
   w.alertSeen = false;
   w.scanT = 0;

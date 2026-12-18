@@ -23,7 +23,7 @@ if (shotParam >= 1 && shotParam <= 4) {
     renderTitle(ctx, demoCampaign(), { shot: true, selected: 6 });
   } else {
     const S = buildShotState(shotParam);
-    renderGame(ctx, S, { cover: shotParam === 1 });
+    renderGame(ctx, S, { cover: shotParam === 1, labels: true });
   }
 } else {
   runApp();

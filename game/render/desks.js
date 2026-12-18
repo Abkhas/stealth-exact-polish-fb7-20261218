@@ -2,7 +2,6 @@
 import { TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 import { drawLedger, drawLock } from './icons.js';
-import { txt } from './text.js';
 
 export function drawDesk(ctx, S, d) {
   const w = 26, h = 14, x = d.x - w / 2, y = d.y - h / 2;
@@ -57,9 +56,5 @@ export function drawDesk(ctx, S, d) {
     ctx.beginPath();
     ctx.arc(d.x, my, 2, 0, TAU);
     ctx.fill();
-    txt(ctx, 'PRIZE', d.x, my - 8, {
-      size: 10.5, weight: '800', color: d.hasLedger ? PAL.goldBright : 'rgba(201,164,90,0.75)',
-      align: 'center', shadow: true,
-    });
   }
 }

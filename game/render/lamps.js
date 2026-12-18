@@ -2,7 +2,6 @@
 import { TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 import { TUNE } from '../data/tuning.js';
-import { txt } from './text.js';
 
 export function drawLamp(ctx, S, l) {
   const x = l.x, y = l.y;
@@ -63,8 +62,5 @@ export function drawLamp(ctx, S, l) {
     ctx.beginPath();
     ctx.arc(x, y - 2.5, 9.5, -Math.PI / 2, -Math.PI / 2 + TAU * frac);
     ctx.stroke();
-    txt(ctx, `${Math.ceil(l.snuffT)}s`, x, y + 19, {
-      size: 11, weight: '800', color: PAL.amber, align: 'center', shadow: true,
-    });
   }
 }

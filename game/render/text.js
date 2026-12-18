@@ -1,6 +1,9 @@
 // Canvas text, rounded-rect, panel and chip helpers shared by every renderer.
 import { FONT_SANS, FONT_SERIF } from '../src/config.js';
 
+// Board label counter: scene.js turns it on only while drawing the board layer.
+export const LABEL_COUNT = { on: false, n: 0 };
+
 export function setFont(ctx, size, weight = '600', family = FONT_SANS) {
   ctx.font = `${weight} ${size}px ${family}`;
 }
@@ -10,6 +13,7 @@ export function txt(ctx, s, x, y, o = {}) {
     size = 13, weight = '600', family = FONT_SANS, color = '#fff',
     align = 'left', baseline = 'alphabetic', shadow = false, maxWidth,
   } = o;
+  if (LABEL_COUNT.on) LABEL_COUNT.n++;
   setFont(ctx, size, weight, family);
   ctx.textAlign = align;
   ctx.textBaseline = baseline;

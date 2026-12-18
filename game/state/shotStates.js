@@ -1,7 +1,6 @@
 // Deterministic frozen game states for the four screenshots (?shot=1..4).
 import { buildLevel } from '../systems/level.js';
 import { weatherAt } from '../systems/weather.js';
-import { handleInteractions } from '../systems/interactions.js';
 import { computeStatus } from '../systems/status.js';
 import { updatePlank } from '../world/gangplank.js';
 import { emptyCampaign, recordResult } from './campaign.js';
@@ -18,19 +17,38 @@ function placePlayer(S, x, y, angle) {
   return p;
 }
 
-function freeze(S, statusOverride) {
-  S.statusOverride = { ...statusOverride, t: 999 };
-  handleInteractions(S, {}, 0);
+// Put a warden on a route cell centre, facing the next route cell along its patrol direction.
+function snapWarden(w, cx, cy) {
+  w.cx = cx; w.cy = cy;
+  w.x = cx * 16 + 8; w.y = cy * 16 + 8;
+  let bi = 0, bd = 1e9;
+  w.route.forEach((c, i) => {
+    const d = Math.hypot(c.x - cx, c.y - cy);
+    if (d < bd) { bd = d; bi = i; }
+  });
+  w.routeIdx = bi;
+  const n = w.route.length;
+  const nx = w.route[(bi + w.routeDir + n) % n];
+  w.angle = Math.atan2(nx.y - cy, nx.x - cx);
+  return w;
+}
+
+function freeze(S) {
+  S.prompt = null;
+  S.toasts = [];
+  for (const w of S.wardens) { w.speech = null; w.speechT = 0; }
+  S.statusOverride = null;
   S.status = computeStatus(S);
   return S;
 }
 
-// Shot 1 — Round 6 cover: BANK $180 vs CARRY $360 at the Stacks Desk, cloud shade, tide gate open.
+// Shot 1 — Round 6 cover: BANK $180 vs CARRY $360, cloud shade, BRAM cooling, tide gate open.
 function shotOne() {
   const S = buildLevel(6, 0);
+  S.variant.shadeLane = 2;
+  S.variant.shadePhase = 21.4;
   S.time = 12.0;
   S.weather = weatherAt(S, S.time);
-  S.weather.shadeEllipse = { x: 392, y: 220, lane: 2, rx: 120, ry: 83 };
   S.alarm = 22;
   S.banked = 180;
   S.bankedCount = 1;
@@ -50,29 +68,35 @@ function shotOne() {
     lampSnuffs: 1, deskBells: 1, footfalls: 14, corkTosses: 1, throws: 1,
   });
   S.lastHeardRoom = 7;
-  const bram = S.wardens[0];
+
+  const [bram, quinn, rusk, sorrel, torvin] = S.wardens;
   Object.assign(bram, {
-    state: 'WARY', susp: 45, maxSusp: 45, scanT: 2.8, scanDir: 1, investigate: null,
-    angle: Math.PI * 0.82, speech: "Who's at the ledger desk?", speechT: 2.4,
+    x: 376, y: 232, cx: 23, cy: 14,
+    state: 'WARY', susp: 76, maxSusp: 76, scanT: 3.6, scanDir: -1, investigate: null,
+    angle: Math.atan2(2, -32),
   });
+  Object.assign(quinn, { state: 'ON_ROUNDS', susp: 14, maxSusp: 0 });
+  snapWarden(quinn, 7, 4);
+  Object.assign(rusk, { state: 'ON_ROUNDS', susp: 9, maxSusp: 0 });
+  snapWarden(rusk, 26, 4);
+  Object.assign(sorrel, { state: 'ON_ROUNDS', susp: 6, maxSusp: 0 });
+  snapWarden(sorrel, 44, 6);
+  Object.assign(torvin, { state: 'ON_ROUNDS', susp: 11, maxSusp: 0 });
+  snapWarden(torvin, 44, 24);
+
   S.badges.nearMiss = 2.4;
   S.badges.hush = 2.2;
   S.tools = { cork: 2, lint: 1, pick: 1, active: 'cork' };
   S.gateOpen = true;
   S.showRouteArrow = true;
-  return freeze(S, {
-    text: 'IN THE HUSH',
-    sub: 'Cloud shade hides you. Bank $180 or carry $360.',
-    kind: 'hush',
-  });
+  return freeze(S);
 }
 
-// Shot 2 — Round 8: SEEN red cone, DORAN chasing, recovery WARY percentage, HESK wary.
+// Shot 2 — Round 8: DORAN SEEN and chasing, YARROW WARY near miss, ZEPH searching, HESK on rounds.
 function shotTwo() {
   const S = buildLevel(8, 0);
-  S.time = 61.4;
+  S.time = 50.5;
   S.weather = weatherAt(S, S.time);
-  S.weather.shadeEllipse = { x: 150, y: 392, lane: 4, rx: 92, ry: 68 };
   S.alarm = 34;
   S.banked = 180;
   S.bankedCount = 1;
@@ -92,32 +116,39 @@ function shotTwo() {
     footfalls: 31, deskBells: 1,
   });
   S.lastHeardRoom = 1;
-  const doran = S.wardens[0];
+
+  const [doran, hesk, yarrow, zeph, alder] = S.wardens;
   Object.assign(doran, {
+    x: 536, y: 72, cx: 33, cy: 4,
     state: 'SEEN', susp: 100, maxSusp: 100, chaseT: 3.2, lostT: 0, alertSeen: true,
-    angle: Math.atan2(32, 32), lastSeen: { x: 408, y: 136 }, lastSeenRoom: 1,
-    speech: 'There you are!', speechT: 2.4, investigate: null,
+    lastSeen: { x: 408, y: 136 }, lastSeenRoom: 1, investigate: null,
+    angle: Math.atan2(64, -128),
   });
-  const hesk = S.wardens[1];
-  Object.assign(hesk, {
-    state: 'WARY', susp: 34, maxSusp: 34, scanT: 2.8, scanDir: 1, angle: 0.25,
-    investigate: null, speech: null, speechT: 0,
+  Object.assign(hesk, { state: 'ON_ROUNDS', susp: 12, maxSusp: 12 });
+  snapWarden(hesk, 7, 4);
+  hesk.angle = 0;
+  Object.assign(yarrow, {
+    x: 440, y: 216, cx: 27, cy: 13,
+    state: 'WARY', susp: 64, maxSusp: 64, scanT: 9.0, scanDir: 1, angle: 0.6, investigate: null,
   });
-  // Keep ALDER away from the gate landing so its chip does not sit on the gate label.
-  const alder = S.wardens[4];
-  Object.assign(alder, { x: 600, y: 440, cx: 37, cy: 27, angle: -Math.PI / 2 });
+  Object.assign(zeph, {
+    x: 696, y: 392, cx: 43, cy: 24,
+    state: 'SEARCHING', susp: 40, maxSusp: 60, scanT: 3.0, scanDir: -1, angle: 0.5,
+    investigate: null, lastSeen: { x: 696, y: 392 },
+  });
+  Object.assign(alder, { state: 'ON_ROUNDS', susp: 0, maxSusp: 0 });
+  snapWarden(alder, 40, 29);
+  alder.angle = 3.14;
+
+  S.nearMiss = { name: 'YARROW', peak: 64, t: S.time - 0.6 };
   S.badges.seen = 2.0;
   S.badges.nearMiss = 1.2;
   S.tools = { cork: 1, lint: 0, pick: 0, active: 'cork' };
   S.gateOpen = false;
-  return freeze(S, {
-    text: 'SEEN',
-    sub: 'Break the line. Find dark or shade.',
-    kind: 'seen',
-  });
+  return freeze(S);
 }
 
-// Shot 3 — Round 7: gangplank lee cover, cork clatter ring and lured JORY, forecast countdowns.
+// Shot 3 — Round 7: gangplank lee, cork clatter ring, JORY cooling, no rain/shade/bell.
 function shotThree() {
   const S = buildLevel(7, 0);
   S.variant.rainPhase = 13.6;
@@ -125,7 +156,7 @@ function shotThree() {
   S.variant.bellPhase = 27.6;
   S.time = 58.4;
   S.weather = weatherAt(S, S.time);
-  S.plank.phase = 0;
+  S.plank.phase = 5.6;
   updatePlank(S);
   S.alarm = 8;
   S.banked = 0;
@@ -134,7 +165,7 @@ function shotThree() {
   S.desks[1].hasLedger = true;
   S.desks[2].hasLedger = true;
   S.desks[2].locked = true;
-  const p = placePlayer(S, 120, 468, Math.PI / 2);
+  const p = placePlayer(S, 96, 484, 0);
   p.carrying = 0;
   p.carriedFrom = [];
   p.inShade = false;
@@ -143,23 +174,27 @@ function shotThree() {
   p.hidden = true;
   Object.assign(S.flags, { everHush: true, everClatter: true, corkTosses: 1, throws: 1, footfalls: 22 });
   S.lastHeardRoom = 4;
-  const jory = S.wardens[0];
+
+  const [jory, ulla, verity, wren] = S.wardens;
   Object.assign(jory, {
-    state: 'WARY', susp: 23, maxSusp: 23, scanT: 2.8, scanDir: -1,
-    angle: Math.atan2(32, 16), investigate: { x: 200, y: 440 },
-    speech: 'What was that?', speechT: 2.4,
+    x: 184, y: 456, cx: 11, cy: 28,
+    state: 'WARY', susp: 58, maxSusp: 58, scanT: 2.4, scanDir: -1, investigate: null,
+    angle: Math.atan2(28, -88),
   });
+  Object.assign(ulla, { state: 'ON_ROUNDS', susp: 0, maxSusp: 0 });
+  snapWarden(ulla, 24, 4);
+  Object.assign(verity, { state: 'ON_ROUNDS', susp: 0, maxSusp: 0 });
+  snapWarden(verity, 25, 14);
+  Object.assign(wren, { state: 'ON_ROUNDS', susp: 0, maxSusp: 0 });
+  snapWarden(wren, 44, 20);
+
   S.rings.push({ x: 200, y: 440, r0: 5, r1: 150, t: 0.2, dur: 0.72, color: 'amber' });
   S.corkMarks = [{ x: 200, y: 440, t: 1.4 }];
   S.badges.hush = 2.2;
   S.badges.clatter = 2.4;
   S.tools = { cork: 1, lint: 0, pick: 1, active: 'cork' };
   S.gateOpen = false;
-  return freeze(S, {
-    text: 'IN THE HUSH',
-    sub: "The gangplank's lee keeps you out of sight.",
-    kind: 'hush',
-  });
+  return freeze(S);
 }
 
 export function buildShotState(n) {

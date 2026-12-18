@@ -247,9 +247,10 @@ export function renderTitle(ctx, camp, opts = {}) {
 
   // ---- Footer strip ----
   panel(ctx, 36, 584, 952, 44);
-  const l1 = `${ROUNDS_META.length} ROUNDS · ${ROUNDS_META.reduce((a, r) => a + r.wardens, 0)} WARDENS · 8 SYSTEMS · ${TOTAL_LEVELS} TIDE CHARTS · ${TOTAL_MEDALS.toLocaleString('en-US')} MEDALS · ${COVER_KINDS.length} COVER KINDS`;
+  const wardenTotal = ROUNDS_META.reduce((a, r) => a + r.wardens, 0);
+  const l1 = `${ROUNDS_META.length} ROUNDS · ${wardenTotal} NAMED WARDENS · ${TOTAL_LEVELS} LEVELS · ${TOTAL_MEDALS.toLocaleString('en-US')} MEDALS · ${COVER_KINDS.length} COVER KINDS`;
   txt(ctx, l1, W / 2, 601, { size: fitSize(ctx, l1, 920, 13.5, 10, '800'), weight: '800', color: PAL.goldBright, align: 'center' });
-  const l2 = `Cleared ${clearedLevels(camp)} / ${TOTAL_LEVELS} charts · ${totalMedals(camp).toLocaleString('en-US')} / ${TOTAL_MEDALS.toLocaleString('en-US')} medals · ${ROUNDS_META.length} rounds × ${VARIANTS_PER_ROUND} charts × 3 medals = ${TOTAL_LEVELS} levels`;
+  const l2 = `${ROUNDS_META.length} rounds × ${VARIANTS_PER_ROUND} charts = ${TOTAL_LEVELS} levels · ${TOTAL_LEVELS} × 3 = ${TOTAL_MEDALS.toLocaleString('en-US')} medals · ${wardenTotal} wardens × ${VARIANTS_PER_ROUND} charts = ${(wardenTotal * VARIANTS_PER_ROUND).toLocaleString('en-US')} wardens`;
   txt(ctx, l2, W / 2, 618, { size: fitSize(ctx, l2, 920, 11.5, 9.5, '700'), weight: '700', color: PAL.cream, align: 'center' });
 
   void roundMedalCount; void levelMedals; void drawMedal;

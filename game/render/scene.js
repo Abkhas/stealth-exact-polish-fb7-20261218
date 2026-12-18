@@ -1,6 +1,7 @@
-// Scene compositor: background, header, board (static cache + dynamic layers), rail, footer.
+// Scene compositor: background, header, board (static cache + dynamic layers), NEXT MOVE, rail, footer.
 import { W, H, BOARD, TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
+import { TUNE } from '../data/tuning.js';
 import { getStaticLayer } from './staticLayer.js';
 import { drawShade, drawWeatherFx } from './weatherFx.js';
 import { drawDesk } from './desks.js';
@@ -8,17 +9,56 @@ import { drawLamp } from './lamps.js';
 import { drawRings } from './rings.js';
 import { drawGate } from './gate.js';
 import { drawCones } from './cones.js';
-import { drawWardens, drawPlayer, drawProjectiles, drawToasts, drawBadges } from './actors.js';
+import { drawWardens, drawPlayer, drawProjectiles, drawToasts } from './actors.js';
+import { drawBoardLabels } from './boardLabels.js';
 import { drawBoardFrame } from './walls.js';
 import { drawHeader } from './header.js';
 import { drawFooter } from './footer.js';
 import { drawRail } from './rail.js';
-import { drawCoverRail } from './coverRail.js';
-import { fillRR, txt } from './text.js';
+import { drawNextMove } from './coverRail.js';
+import { LABEL_COUNT } from './text.js';
+import { plankCellsAt } from '../world/gangplank.js';
 
 function drawPlank(ctx, S) {
   const pl = S.plank;
   if (!pl) return;
+  // +3s ghost: where the plank will be, dashed, with an arrow from the current centre.
+  const pp = 0.5 - 0.5 * Math.cos((TAU * (S.time + 3 + pl.phase)) / TUNE.plankPeriod);
+  const target = Math.round(pp * pl.steps);
+  const gcells = plankCellsAt(pl, target);
+  let gcx = 0, gcy = 0;
+  for (const c of gcells) { gcx += c.x * 16 + 8; gcy += c.y * 16 + 8; }
+  gcx /= gcells.length; gcy /= gcells.length;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(110,231,160,0.85)';
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([5, 4]);
+  for (const c of gcells) ctx.strokeRect(c.x * 16 + 1.5, c.y * 16 + 1.5, 13, 13);
+  ctx.setLineDash([]);
+  const ddx = gcx - pl.cx, ddy = gcy - pl.cy;
+  const dist = Math.hypot(ddx, ddy);
+  if (dist >= 4) {
+    const ux = ddx / dist, uy = ddy / dist;
+    const ex = gcx - ux * 10, ey = gcy - uy * 10;
+    ctx.lineCap = 'round';
+    for (const [lw, st] of [[6.5, 'rgba(4,10,18,0.8)'], [3, 'rgba(110,231,160,0.95)']]) {
+      ctx.strokeStyle = st;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(pl.cx + ux * 10, pl.cy + uy * 10);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(110,231,160,0.95)';
+    ctx.beginPath();
+    ctx.moveTo(gcx - ux * 2, gcy - uy * 2);
+    ctx.lineTo(ex - uy * 5.5, ey + ux * 5.5);
+    ctx.lineTo(ex + uy * 5.5, ey - ux * 5.5);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
   // Track: dashed outlines of every stop.
   ctx.save();
   ctx.strokeStyle = 'rgba(246,220,156,0.22)';
@@ -92,17 +132,6 @@ function drawPlank(ctx, S) {
     ctx.fillRect(x + 2, y + 3, w - 4, 4);
     ctx.fillRect(x + 2, y + h - 7, w - 4, 4);
   }
-  if (pl.held) {
-    fillRR(ctx, pl.cx - 20, pl.cy - pl.lee - 18, 40, 17, 4, 'rgba(8,13,24,0.92)', PAL.amber, 1.4);
-    txt(ctx, 'HELD', pl.cx, pl.cy - pl.lee - 9, { size: 11, weight: '800', color: PAL.amber, align: 'center', baseline: 'middle' });
-  }
-  // Name chip so the moving cover reads at a glance.
-  const BW = BOARD.w;
-  const lw = 96, lh = 17;
-  const lx = Math.max(4, Math.min(BW - 4 - lw, pl.cx - lw / 2));
-  const ly = Math.max(2, pl.cy - pl.lee - 20);
-  fillRR(ctx, lx, ly, lw, lh, 4, 'rgba(8,13,24,0.92)', 'rgba(110,231,160,0.85)', 1.4);
-  txt(ctx, 'GANGPLANK', lx + lw / 2, ly + lh / 2 + 1, { size: 10.5, weight: '800', color: '#b8f5d0', align: 'center', baseline: 'middle' });
 }
 
 export function renderGame(ctx, S, opts = {}) {
@@ -123,6 +152,8 @@ export function renderGame(ctx, S, opts = {}) {
   ctx.rect(0, 0, BOARD.w, BOARD.h);
   ctx.clip();
 
+  LABEL_COUNT.on = true;
+  LABEL_COUNT.n = 0;
   ctx.drawImage(getStaticLayer(S), 0, 0);
   drawShade(ctx, S);
   drawPlank(ctx, S);
@@ -135,13 +166,15 @@ export function renderGame(ctx, S, opts = {}) {
   drawWardens(ctx, S);
   drawPlayer(ctx, S);
   drawToasts(ctx, S);
-  drawBadges(ctx, S);
   drawWeatherFx(ctx, S);
+  drawBoardLabels(ctx, S);
+  LABEL_COUNT.on = false;
+  if (opts.labels) console.log('BOARD_LABELS ' + LABEL_COUNT.n);
   ctx.restore();
 
   drawBoardFrame(ctx);
-  if (opts.cover) drawCoverRail(ctx, S);
-  else drawRail(ctx, S);
+  drawNextMove(ctx, S);
+  drawRail(ctx, S);
   drawFooter(ctx, S);
   ctx.restore();
 }
