@@ -1,13 +1,13 @@
 // Warden speech lines, chosen by a rotating sequence so the same line never repeats twice in a row.
 export const SPEECH = {
-  WARY: ["What was that?", "Who's there?", "I heard something.", "Hm? Light's moving.", "Did the door creak?"],
-  SEEN: ['There you are!', 'Stop, thief!', 'Tidewatch! Halt!', 'I see you!'],
+  WARY: ['What was that?', "Who's there?", 'I heard something.', "Hm? Light's moving.", 'Did the stair creak?'],
+  SEEN: ['There you are!', 'Stop, Quill!', 'Emberwharf! Halt!', 'I see you!'],
   SEARCHING: ['Come out, come out...', 'They were just here.', 'Check the shadows.'],
-  CORK: ['What was that clatter?', 'Something fell — over there.', 'A cork? Over here.'],
-  BELL: ['The desk bell! Who rang it?', 'Bell at the desk!', "Who's at the ledger desk?", 'Desk bell — I\'m coming.'],
-  EYE: ['The brass eye is awake!', "Eye's turned — look sharp!", 'The eye saw something!'],
+  CORK: ['What was that clatter?', 'Something fell — over there.', 'A chalk? Over here.'],
+  BELL: ['The desk bell! Who rang it?', 'Bell at the desk!', "Who's at the charter desk?", "Desk bell — I'm coming."],
+  EYE: ['The watch lens is awake!', "Lens has turned — look sharp!", 'The lens saw something!'],
   RELIGHT: ["Lamp's gone out. There.", "Let's have some light.", "Wick's lit again."],
-  CAUGHT: ['Caught! Back to the quay.', 'Got you, tide-clerk.', "That's the ledger back."],
+  CAUGHT: ['Caught! Back to the stair.', 'Got you, Quill.', "That's the charter back."],
 };
 
 export function pickSpeech(kind, seq = 0) {

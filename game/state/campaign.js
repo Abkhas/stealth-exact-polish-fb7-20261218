@@ -1,4 +1,4 @@
-// Campaign progress: 384 levels (12 rounds x 32 tide charts), 3 medals each.
+// Campaign progress: 64 levels (8 rounds x 8 night charts), 3 medals each.
 import { ROUNDS_META, VARIANTS_PER_ROUND } from '../data/rounds.js';
 import { loadRaw, saveRaw } from './save.js';
 

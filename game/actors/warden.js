@@ -9,6 +9,7 @@ import { canSee } from '../systems/vision.js';
 import { updateMind, enterOnRounds, enterSearching } from '../systems/mind.js';
 import { catchPlayer } from '../systems/catchRecovery.js';
 import { angleTo, dist, turnToward } from '../src/math.js';
+import { WARDEN_KINDS } from '../data/wardenNames.js';
 
 export function makeWarden(S, def, i) {
   const route = routeForRoom(S, def.route);
@@ -18,14 +19,16 @@ export function makeWarden(S, def, i) {
   const next = route[(start + S.variant.patrolDir + n) % n];
   const x = c.x * CELL + CELL / 2, y = c.y * CELL + CELL / 2;
   const home = S.rooms.find((r) => r.key === def.route);
+  const kind = def.kind && WARDEN_KINDS[def.kind] ? def.kind : 'auditor';
+  const spec = WARDEN_KINDS[kind];
   return {
-    id: i, name: def.name, routeKey: def.route, homeRoomId: home ? home.id : -1,
+    id: i, name: def.name, kind, kindSpec: spec, routeKey: def.route, homeRoomId: home ? home.id : -1,
     route, routeIdx: start, routeDir: S.variant.patrolDir,
     x, y, cx: c.x, cy: c.y,
     angle: Math.atan2(next.y - c.y, next.x - c.x),
     state: 'ON_ROUNDS', susp: 0, maxSusp: 0, lastSeen: null, lastSeenRoom: -1,
     investigate: null, scanT: 0, scanDir: i % 2 === 0 ? 1 : -1, chaseT: 0, lostT: 0, sees: false,
-    lampLighter: !!def.lampLighter, speech: null, speechT: 0,
+    lampLighter: !!def.lampLighter || kind === 'lampLighter', speech: null, speechT: 0,
     path: null, pathKey: null, pathI: 1, alertSeen: false,
   };
 }
@@ -40,7 +43,7 @@ function stepToward(S, w, tx, ty, speed, dt) {
   const ax = moved.x - w.x, ay = moved.y - w.y;
   w.x = moved.x; w.y = moved.y;
   w.cx = Math.floor(w.x / CELL); w.cy = Math.floor(w.y / CELL);
-  if (Math.abs(ax) + Math.abs(ay) > 0.01) w.angle = turnToward(w.angle, Math.atan2(ay, ax), TUNE.wardenTurn * dt);
+  if (Math.abs(ax) + Math.abs(ay) > 0.01) w.angle = turnToward(w.angle, Math.atan2(ay, ax), TUNE.wardenTurn * (w.kindSpec?.turn ?? 1) * dt);
   return d <= step + 0.01;
 }
 
@@ -74,7 +77,7 @@ function moveWardenTo(S, w, tx, ty, speed, dt) {
 function followRoute(S, w, dt) {
   const c = w.route[w.routeIdx];
   const px = c.x * CELL + CELL / 2, py = c.y * CELL + CELL / 2;
-  const arrived = stepToward(S, w, px, py, TUNE.wardenSpeed, dt);
+  const arrived = stepToward(S, w, px, py, TUNE.wardenSpeed * (w.kindSpec?.speed ?? 1), dt);
   if (arrived) w.routeIdx = (w.routeIdx + w.routeDir + w.route.length) % w.route.length;
 }
 
@@ -95,10 +98,10 @@ export function updateWarden(S, w, dt) {
     if (vis.sees) {
       w.investigate = { x: p.x, y: p.y };
       w.pathKey = null;
-      w.angle = turnToward(w.angle, angleTo(w.x, w.y, p.x, p.y), TUNE.wardenTurn * dt);
-      moveWardenTo(S, w, p.x, p.y, TUNE.wardenSpeed, dt);
+      w.angle = turnToward(w.angle, angleTo(w.x, w.y, p.x, p.y), TUNE.wardenTurn * (w.kindSpec?.turn ?? 1) * dt);
+      moveWardenTo(S, w, p.x, p.y, TUNE.wardenSpeed * (w.kindSpec?.speed ?? 1), dt);
     } else if (w.investigate) {
-      const arrived = moveWardenTo(S, w, w.investigate.x, w.investigate.y, TUNE.wardenSpeed, dt);
+      const arrived = moveWardenTo(S, w, w.investigate.x, w.investigate.y, TUNE.wardenSpeed * (w.kindSpec?.speed ?? 1), dt);
       if (arrived) {
         w.investigate = null;
         w.scanT = Math.max(w.scanT, 1.4);
@@ -113,13 +116,13 @@ export function updateWarden(S, w, dt) {
     else w.lostT += dt;
     const tx = w.lastSeen ? w.lastSeen.x : w.x;
     const ty = w.lastSeen ? w.lastSeen.y : w.y;
-    if (vis.sees) w.angle = turnToward(w.angle, angleTo(w.x, w.y, p.x, p.y), TUNE.wardenTurn * dt);
-    moveWardenTo(S, w, tx, ty, TUNE.wardenChaseSpeed, dt);
+    if (vis.sees) w.angle = turnToward(w.angle, angleTo(w.x, w.y, p.x, p.y), TUNE.wardenTurn * (w.kindSpec?.turn ?? 1) * dt);
+    moveWardenTo(S, w, tx, ty, TUNE.wardenChaseSpeed * (w.kindSpec?.speed ?? 1), dt);
     if (w.lostT >= TUNE.seenHold) enterSearching(S, w);
   } else if (w.state === 'SEARCHING') {
     w.scanT -= dt;
     if (w.investigate) {
-      const arrived = moveWardenTo(S, w, w.investigate.x, w.investigate.y, TUNE.wardenSpeed, dt);
+      const arrived = moveWardenTo(S, w, w.investigate.x, w.investigate.y, TUNE.wardenSpeed * (w.kindSpec?.speed ?? 1), dt);
       if (arrived) {
         w.investigate = null;
         w.scanT = Math.max(w.scanT, 1.6);

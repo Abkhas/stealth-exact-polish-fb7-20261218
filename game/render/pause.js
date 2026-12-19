@@ -3,7 +3,7 @@ import { W, H, TAU, FONT_SERIF } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 import { fmtMoney, fmtTime } from '../src/math.js';
 import { panel, txt, fillRR, rr } from './text.js';
-import { drawMedal, drawLedger } from './icons.js';
+import { drawMedal, drawCharter } from './icons.js';
 
 export const PAUSE_BUTTONS = [
   { id: 'resume', label: 'RESUME  (P / ESC)', x: 362, y: 356, w: 300, h: 42 },
@@ -65,14 +65,14 @@ export function drawComplete(ctx, S) {
   txt(ctx, `ROUND ${S.meta.id} · ${S.meta.name} · ${S.meta.mode}`, W / 2, 154, { size: 14, weight: '800', color: PAL.cream, align: 'center' });
 
   // Score.
-  drawLedger(ctx, W / 2 - 96, 196, 15, PAL.cyan, true);
+  drawCharter(ctx, W / 2 - 96, 196, 15, PAL.cyan, true);
   txt(ctx, fmtMoney(f.score), W / 2 + 14, 214, { size: 44, weight: '800', color: PAL.goldBright, align: 'center' });
-  txt(ctx, 'LEDGER SCORE', W / 2, 236, { size: 12, weight: '800', color: PAL.muted, align: 'center' });
+  txt(ctx, 'CHARTER SCORE', W / 2, 236, { size: 12, weight: '800', color: PAL.muted, align: 'center' });
 
   // Breakdown lines.
   const lines = [
     [`BANKED ${fmtMoney(f.banked)}`, 'kept in hand', '#9ff0cc'],
-    [`CARRIED ${f.carried} × $360 = ${fmtMoney(f.carryValue)}`, 'paid at the tide gate', '#a8f6ff'],
+    [`CARRIED ${f.carried} × $360 = ${fmtMoney(f.carryValue)}`, 'paid at the night gate', '#a8f6ff'],
     [`TIME ${fmtTime(f.time)}`, f.time <= S.meta.par ? `SWIFT (par ${fmtTime(S.meta.par).slice(0, 4)})` : `over par ${fmtTime(S.meta.par).slice(0, 4)}`, f.time <= S.meta.par ? PAL.green : PAL.coral],
   ];
   lines.forEach(([a, b, col], i) => {

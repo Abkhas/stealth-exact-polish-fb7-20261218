@@ -6,7 +6,7 @@ import { weatherAt } from './weather.js';
 import { inShadeEllipse } from './shade.js';
 import { canSee } from './vision.js';
 import { updateWarden } from '../actors/warden.js';
-import { plankCellsAt } from '../world/gangplank.js';
+import { gangwayCellsAt } from '../world/gangway.js';
 
 const DT = 1 / 30;
 export const FORECAST_HORIZON = 8;
@@ -19,20 +19,20 @@ export function compass(a) {
   return a > 0 ? 'south' : 'north';
 }
 
-function makePlankSim(S) {
+function makeGangwaySim(S) {
   const pl = S.plank;
   if (!pl) return null;
   return { pl, step: pl.step, cx: pl.cx, cy: pl.cy, held: pl.held };
 }
 
-// Analytic copy of updatePlank: same cosine target, same hold rule, no grid mutation.
-function stepPlank(sim, S, p2, w2, t2) {
+// Analytic copy of updateGangway: same cosine target, same hold rule, no grid mutation.
+function stepGangway(sim, S, p2, w2, t2) {
   const pl = sim.pl;
   const u = (t2 + pl.phase) / TUNE.plankPeriod;
   const pp = 0.5 - 0.5 * Math.cos(Math.PI * 2 * u);
   const target = Math.round(pp * pl.steps);
   if (target === sim.step) { sim.held = false; return; }
-  const ncells = plankCellsAt(pl, target);
+  const ncells = gangwayCellsAt(pl, target);
   let blocked = ncells.some((c) => c.x === p2.cx && c.y === p2.cy);
   if (!blocked) blocked = S.wardens.some((o) => o.id !== w2.id && ncells.some((c) => c.x === o.cx && c.y === o.cy));
   if (!blocked) blocked = ncells.some((c) => c.x === w2.cx && c.y === w2.cy);
@@ -76,7 +76,7 @@ export function forecastWarden(S, w, horizon = FORECAST_HORIZON) {
     seesNow, turnSecs: null, turnDir: null, lookAwaySecs: null, seenSecs: null, seenPct: null,
     stateEndSecs: null, endSusp: null, nextState: null, caughtSecs: null, horizon,
   };
-  const plank = makePlankSim(S);
+  const plank = makeGangwaySim(S);
   let prevVis = seesNow;
   let turnFound = false, pendingStateTurn = false, stateTurnAngle = w2.angle;
   let prevX = w2.x, prevY = w2.y;
@@ -86,7 +86,7 @@ export function forecastWarden(S, w, horizon = FORECAST_HORIZON) {
     const t2 = S.time + k * DT;
     S2.time = t2;
     S2.weather = weatherAt(S, t2);
-    if (plank) stepPlank(plank, S, p2, w2, t2);
+    if (plank) stepGangway(plank, S, p2, w2, t2);
     for (const l of lamps2) {
       if (!l.lit && l.snuffT > 0) {
         l.snuffT -= DT;

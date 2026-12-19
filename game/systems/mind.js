@@ -14,7 +14,7 @@ export function enterWary(S, w, x, y, scanT, roomId) {
   w.pathKey = null;
   w.path = null;
   w.pathI = 1;
-  w.scanT = scanT;
+  w.scanT = scanT * (w.kindSpec?.memory ?? 1);
   w.chaseT = 0;
   w.scanDir = w.id % 2 === 0 ? 1 : -1;
   if (roomId !== undefined && roomId >= 0) w.lastSeenRoom = roomId;
@@ -85,6 +85,7 @@ export function enterOnRounds(S, w, quiet) {
 
 export function addSuspicion(S, w, amount, x, y, scanT = 2.6, roomId) {
   if (w.state === 'SEEN') return;
+  amount *= w.kindSpec?.memory ?? 1;
   w.susp = Math.min(100, w.susp + amount);
   if (w.susp > w.maxSusp) w.maxSusp = w.susp;
   if (w.state === 'ON_ROUNDS') {
@@ -103,6 +104,7 @@ export function updateMind(S, w, vis, dt) {
   if (vis.sees) {
     const p = S.player;
     const rise = TUNE.susRiseBase
+      * (w.kindSpec?.memory ?? 1)
       * (p.lit ? TUNE.susRiseLit : TUNE.susRiseDark)
       * (p.sneak ? TUNE.susRiseSneak : 1)
       * (S.weather.rain.active ? TUNE.susRiseRain : 1)

@@ -17,15 +17,15 @@ import { drawFooter } from './footer.js';
 import { drawRail } from './rail.js';
 import { drawNextMove } from './coverRail.js';
 import { LABEL_COUNT } from './text.js';
-import { plankCellsAt } from '../world/gangplank.js';
+import { gangwayCellsAt } from '../world/gangway.js';
 
-function drawPlank(ctx, S) {
+function drawGangway(ctx, S) {
   const pl = S.plank;
   if (!pl) return;
   // +3s ghost: where the plank will be, dashed, with an arrow from the current centre.
   const pp = 0.5 - 0.5 * Math.cos((TAU * (S.time + 3 + pl.phase)) / TUNE.plankPeriod);
   const target = Math.round(pp * pl.steps);
-  const gcells = plankCellsAt(pl, target);
+  const gcells = gangwayCellsAt(pl, target);
   let gcx = 0, gcy = 0;
   for (const c of gcells) { gcx += c.x * 16 + 8; gcy += c.y * 16 + 8; }
   gcx /= gcells.length; gcy /= gcells.length;
@@ -139,8 +139,8 @@ export function renderGame(ctx, S, opts = {}) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // Page background.
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0a1226');
-  bg.addColorStop(1, '#04070e');
+  bg.addColorStop(0, '#0b1c2c');
+  bg.addColorStop(1, '#040b13');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -156,7 +156,7 @@ export function renderGame(ctx, S, opts = {}) {
   LABEL_COUNT.n = 0;
   ctx.drawImage(getStaticLayer(S), 0, 0);
   drawShade(ctx, S);
-  drawPlank(ctx, S);
+  drawGangway(ctx, S);
   for (const d of S.desks) drawDesk(ctx, S, d);
   for (const l of S.lamps) drawLamp(ctx, S, l);
   drawRings(ctx, S);
@@ -167,6 +167,13 @@ export function renderGame(ctx, S, opts = {}) {
   drawPlayer(ctx, S);
   drawToasts(ctx, S);
   drawWeatherFx(ctx, S);
+  if (S.alarm >= 60 || S.paletteState === 'alarm') {
+    ctx.fillStyle = 'rgba(128,14,30,0.17)';
+    ctx.fillRect(0, 0, BOARD.w, BOARD.h);
+    ctx.strokeStyle = 'rgba(255,70,90,0.75)';
+    ctx.lineWidth = 7;
+    ctx.strokeRect(3.5, 3.5, BOARD.w - 7, BOARD.h - 7);
+  }
   drawBoardLabels(ctx, S);
   LABEL_COUNT.on = false;
   if (opts.labels) console.log('BOARD_LABELS ' + LABEL_COUNT.n);

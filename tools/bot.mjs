@@ -1,7 +1,7 @@
-// Headless bot: clears all 384 levels (12 rounds x 32 tide charts) unseen, checks the forecast
-// against what the simulation does, and runs scripted system tests: lamp pinch, cork decoy,
-// catch/recovery, BANK, CARRY, brass eye, tide bell, gangplank lee/hold, lamp-lighter, WARY
-// decay, gate lock, tool buy, forecast rows, shade.
+// Headless bot: clears all 64 levels (8 rounds x 8 night charts) unseen, checks the forecast
+// against what the simulation does, and runs scripted system tests: lamp snuff, chalk lure,
+// catch/recovery, BANK, CARRY, watch lens, harbor bell, gangway lee/hold, lamp-lighter, WARY
+// decay, gate lock, tool buy, forecast rows, fog bank.
 import { buildLevel } from '../game/systems/level.js';
 import { step } from '../game/systems/step.js';
 import { TUNE } from '../game/data/tuning.js';
@@ -15,7 +15,7 @@ import { weatherAt, forecastRows } from '../game/systems/weather.js';
 import { addSuspicion } from '../game/systems/mind.js';
 import { snuffLamp } from '../game/systems/lamplight.js';
 import { selectTool } from '../game/systems/tools.js';
-import { inPlankLee } from '../game/world/gangplank.js';
+import { inGangwayLee } from '../game/world/gangway.js';
 import { ROUNDS_META, VARIANTS_PER_ROUND } from '../game/data/rounds.js';
 import { TAU } from '../game/src/config.js';
 import { pathToFileURL } from 'node:url';
@@ -106,20 +106,21 @@ export function makeDanger(S, pred) {
   const cosEyeHalf = Math.cos(TUNE.eyeHalf);
   const wInfo = S.wardens.map((w, k) => {
     const s = samples[k];
+    const kr = w.kindSpec?.coneRange ?? 1, kh = w.kindSpec?.coneHalf ?? 1;
     const cs = new Float32Array(nS), sn = new Float32Array(nS), ch = new Float32Array(nS), sh = new Float32Array(nS), rg = new Float32Array(nS);
     for (let j = 0; j < nS; j++) {
       const q = s[j];
       cs[j] = Math.cos(q.angle); sn[j] = Math.sin(q.angle);
       const seen = q.state === 'SEEN';
-      const half = TUNE.coneHalf * (seen ? 1.25 : 1);
+      const half = TUNE.coneHalf * kh * (seen ? 1.25 : 1);
       ch[j] = Math.cos(half); sh[j] = Math.sin(half);
-      rg[j] = TUNE.coneRange * (weAt[j].rain.active ? TUNE.coneRangeRain : 1) * alarmK * (seen ? 1.2 : 1);
+      rg[j] = TUNE.coneRange * kr * (weAt[j].rain.active ? TUNE.coneRangeRain : 1) * alarmK * (seen ? 1.2 : 1);
     }
     return { s, cs, sn, ch, sh, rg };
   });
 
   function computePoint(px, py) {
-    const inLee = S.plank ? inPlankLee(S.plank, px, py) : false;
+    const inLee = S.plank ? inGangwayLee(S.plank, px, py) : false;
     let visMask = 0, eyeMask = 0;
     const nearAt = new Float32Array(nS);
     const nearSt = new Uint8Array(nS);
@@ -383,14 +384,15 @@ function pickWindow(S, desk, p, arriveIn) {
     const t = samples[0][j].t;
     const we = weatherAt(S, S.time + t);
     const inSh = inShadeEllipse(we.shadeEllipse, x, y);
-    const inLee = S.plank ? inPlankLee(S.plank, x, y) : false;
+    const inLee = S.plank ? inGangwayLee(S.plank, x, y) : false;
     for (let k = 0; k < S.wardens.length; k++) {
       const s = samples[k][j];
       const dx = x - s.x, dy = y - s.y;
       const d = Math.hypot(dx, dy);
-      const range = TUNE.coneRange * rainK * alarmK * (s.state === 'SEEN' ? 1.2 : 1);
+      const ks = S.wardens[k].kindSpec;
+      const range = TUNE.coneRange * (ks?.coneRange ?? 1) * rainK * alarmK * (s.state === 'SEEN' ? 1.2 : 1);
       if (d > range + BODY_R) continue;
-      const half = TUNE.coneHalf * (s.state === 'SEEN' ? 1.25 : 1) + Math.asin(Math.min(1, BODY_R / Math.max(d, BODY_R)));
+      const half = TUNE.coneHalf * (ks?.coneHalf ?? 1) * (s.state === 'SEEN' ? 1.25 : 1) + Math.asin(Math.min(1, BODY_R / Math.max(d, BODY_R)));
       if (d > 4 && Math.abs(angleDiff(Math.atan2(dy, dx), s.angle)) > half) continue;
       if (inSh && d > (we.shade.active ? 14 : 26)) continue;
       if (inLee && d > 22) continue;
@@ -925,15 +927,15 @@ function testCorkDecoy() {
   const S = buildLevel(1, 0);
   const w = S.wardens[0];
   const spot = findThrowSpot(S, w);
-  if (!spot) { check('cork decoy lures warden (WARY)', false, 'no throw spot'); return; }
+  if (!spot) { check('chalk lure pulls warden (WARY)', false, 'no throw spot'); return; }
   teleport(S, spot.from.x, spot.from.y);
   S.player.grace = 0.05;
   step(S, { throwPressed: true, aimX: spot.target.px, aimY: spot.target.py }, DT);
   runSteps(S, 60);
   const landed = S.flags.corkTosses === 1 && S.flags.everClatter === true && S.badges.clatter > 0;
   const lured = w.state === 'WARY' && w.investigate && Math.hypot(w.investigate.x - spot.target.px, w.investigate.y - spot.target.py) < 24;
-  check('cork decoy clatters', landed, `tosses=${S.flags.corkTosses} clatter=${S.badges.clatter.toFixed(1)}`);
-  check('cork decoy lures warden (WARY)', lured, `state=${w.state} susp=${w.susp.toFixed(0)}`);
+  check('chalk lure clatters', landed, `tosses=${S.flags.corkTosses} clatter=${S.badges.clatter.toFixed(1)}`);
+  check('chalk lure pulls warden (WARY)', lured, `state=${w.state} susp=${w.susp.toFixed(0)}`);
 }
 
 function testCatchRecovery() {
@@ -962,15 +964,26 @@ function testCatchRecovery() {
 function testEye() {
   const S = buildLevel(5, 0);
   const eye = S.eye;
-  const px = eye.x + Math.cos(eye.base) * 40, py = eye.y + Math.sin(eye.base) * 40;
-  teleport(S, px, py);
+  // Find an open floor spot in the lens fan with line of sight (dressing varies by chart).
+  let placed = false;
+  for (const d of [40, 56, 72, 88, 104, 120]) {
+    for (const da of [0, 0.12, -0.12, 0.24, -0.24, 0.34, -0.34]) {
+      const px = eye.x + Math.cos(eye.base + da) * d, py = eye.y + Math.sin(eye.base + da) * d;
+      const cx = Math.floor(px / CELL), cy = Math.floor(py / CELL);
+      if (!inGrid(S.grid, cx, cy) || isSolidCell(S.grid, cx, cy)) continue;
+      if (!hasLOS(S.grid, eye.x, eye.y, px, py)) continue;
+      if (inShadeEllipse(S.weather.shadeEllipse, px, py)) continue;
+      teleport(S, px, py); placed = true; break;
+    }
+    if (placed) break;
+  }
   let fired = false, firedAt = 0;
   for (let i = 0; i < 60 * 6 && !fired; i++) {
     step(S, {}, DT);
     if (S.flags.everEye) { fired = true; firedAt = S.time; }
   }
   const wary = S.wardens.filter((w) => w.susp >= 30 || w.state === 'WARY').length;
-  check('brass eye fires (alarm +9, wardens alerted)', fired && S.alarm >= TUNE.eyeAlarm - 0.5 && wary === S.wardens.length,
+  check('watch lens fires (alarm +9, wardens alerted)', fired && S.alarm >= TUNE.eyeAlarm - 0.5 && wary === S.wardens.length,
     `fired=${fired} t=${firedAt.toFixed(2)} alarm=${S.alarm.toFixed(1)} wary=${wary}/${S.wardens.length}`);
 }
 
@@ -993,7 +1006,7 @@ function testTideBell() {
   const allWary = snap && snap.every((s) => s.state === 'WARY' && s.susp >= 44.5);
   const w0 = snap && Math.hypot(snap[0].ix - tlx, snap[0].iy - tly) < 2;
   const others = snap && snap.slice(1).every((s) => Math.hypot(s.ix - brx, s.iy - bry) < 2);
-  check('tide bell rings at 0:30 and stirs wardens to last-seen room', ringT > 29.9 && ringT < 30.3 && allWary && w0 && others,
+  check('harbor bell rings at 0:30 and stirs wardens to last-seen room', ringT > 29.9 && ringT < 30.3 && allWary && w0 && others,
     `t=${ringT.toFixed(2)} states=${snap ? snap.map((s) => s.state).join(',') : 'none'}`);
 }
 
@@ -1001,10 +1014,10 @@ function testForecast() {
   const S = buildLevel(1, 0);
   const f0 = forecastRows(weatherAt(S, 0));
   const f19 = forecastRows(weatherAt(S, 19));
-  const ok0 = f0[0].label === 'RAIN' && f0[0].text === 'in 0:18' && f0[1].label === 'SHADE' && f0[1].text === 'in 0:09' && f0[2].label === 'TIDE BELL' && f0[2].text === 'in 0:30';
+  const ok0 = f0[0].label === 'SQUALL' && f0[0].text === 'in 0:18' && f0[1].label === 'FOG BANK' && f0[1].text === 'in 0:09' && f0[2].label === 'HARBOR BELL' && f0[2].text === 'in 0:30';
   const ok19 = f19[0].active && f19[0].text === 'NOW 0:04';
-  check('forecast rows at t=0 (rain 0:18, shade 0:09, bell 0:30)', ok0, f0.map((r) => `${r.label} ${r.text}`).join(' | '));
-  check('forecast shows active rain at t=19', ok19, f19.map((r) => `${r.label} ${r.text}`).join(' | '));
+  check('forecast rows at t=0 (squall 0:18, fog 0:09, bell 0:30)', ok0, f0.map((r) => `${r.label} ${r.text}`).join(' | '));
+  check('forecast shows active squall at t=19', ok19, f19.map((r) => `${r.label} ${r.text}`).join(' | '));
 }
 
 function testShade() {
@@ -1016,7 +1029,7 @@ function testShade() {
   S.player.grace = 999;
   teleport(S, e.x, e.y);
   step(S, {}, DT);
-  check('cloud shade hides player (inShade + hidden)', S.player.inShade && S.player.hidden, `ellipse=(${e.x.toFixed(0)},${e.y.toFixed(0)}) inShade=${S.player.inShade} hidden=${S.player.hidden}`);
+  check('fog bank hides player (inShade + hidden)', S.player.inShade && S.player.hidden, `ellipse=(${e.x.toFixed(0)},${e.y.toFixed(0)}) inShade=${S.player.inShade} hidden=${S.player.hidden}`);
 }
 
 function testGangplank() {
@@ -1027,15 +1040,15 @@ function testGangplank() {
   const atEnd = pl.step === pl.steps && Math.abs(pl.cx - 160) < 1 && Math.abs(pl.cy - 488) < 1;
   teleport(S, pl.cx, pl.cy);
   step(S, {}, DT);
-  const lee = inPlankLee(pl, S.player.x, S.player.y) && S.player.inLee && S.player.hidden;
+  const lee = inGangwayLee(pl, S.player.x, S.player.y) && S.player.inLee && S.player.hidden;
   // Hold test: stand on the far cell so the cart cannot slide into it.
   const S2 = buildLevel(4, 0);
   S2.player.grace = 999;
   teleport(S2, 9 * CELL + 8, 30 * CELL + 8);
   runSteps(S2, Math.ceil(4.2 / DT));
-  check('gangplank eases to far end of track', atEnd, `step=${pl.step}/${pl.steps} at (${pl.cx.toFixed(0)},${pl.cy.toFixed(0)})`);
-  check('gangplank lee hides player', lee, `inLee=${S.player.inLee} hidden=${S.player.hidden}`);
-  check('gangplank holds when player blocks target cell', S2.plank.held === true && S2.plank.step < S2.plank.steps, `held=${S2.plank.held} step=${S2.plank.step}/${S2.plank.steps}`);
+  check('gangway eases to far end of track', atEnd, `step=${pl.step}/${pl.steps} at (${pl.cx.toFixed(0)},${pl.cy.toFixed(0)})`);
+  check('gangway lee hides player', lee, `inLee=${S.player.inLee} hidden=${S.player.hidden}`);
+  check('gangway holds when player blocks target cell', S2.plank.held === true && S2.plank.step < S2.plank.steps, `held=${S2.plank.held} step=${S2.plank.step}/${S2.plank.steps}`);
 }
 
 function testLampLighter() {
@@ -1051,7 +1064,7 @@ function testLampLighter() {
   }
   const wren = S.wardens.find((w) => w.lampLighter);
   const nearLamp = wren && dist(wren.x, wren.y, lamp.x, lamp.y) <= TUNE.lampLighterRange + 4;
-  check('lamp-lighter warden relights pinched lamp', tRel > 0 && lamp.lit && nearLamp, `t=${tRel.toFixed(2)} relights=${S.flags.lampRelights} wrenDist=${wren ? dist(wren.x, wren.y, lamp.x, lamp.y).toFixed(0) : '-'}`);
+  check('lamp-lighter warden relights snuffed lamp', tRel > 0 && lamp.lit && nearLamp, `t=${tRel.toFixed(2)} relights=${S.flags.lampRelights} dist=${wren ? dist(wren.x, wren.y, lamp.x, lamp.y).toFixed(0) : '-'}`);
 }
 
 function testWaryDecay() {
@@ -1074,7 +1087,7 @@ function testBuyTool() {
   S.banked = 200;
   const okBuy = selectTool(S, 'lint') === true && S.tools.lint === 1 && S.tools.active === 'lint' && S.banked === 50 && S.flags.bought === 1;
   const freeCork = selectTool(S, 'cork') === true && S.tools.active === 'cork' && S.tools.cork === 2 && S.banked === 50;
-  check('priced tools: buy lint $150, refuse when short, cork free from stock', failBuy && okBuy && freeCork, `banked=${S.banked} lint=${S.tools.lint} active=${S.tools.active}`);
+  check('priced tools: buy snuffer $150, refuse when short, chalk free from stock', failBuy && okBuy && freeCork, `banked=${S.banked} lint=${S.tools.lint} active=${S.tools.active}`);
 }
 
 // Forecast vs actual: (a) WARY scan -> ON_ROUNDS stateEndSecs/endSusp; (b) caughtSecs for a player
@@ -1145,7 +1158,7 @@ if (!skipScripted) {
   testForecastVsActual();
 }
 
-console.log('\n--- bot campaign: all 384 levels (12 rounds x 32 tide charts) ---');
+console.log('\n--- bot campaign: all 64 levels (8 rounds x 8 night charts) ---');
 const rows = [];
 let levels = 0, passed = 0, worstSusp = 0, worstInfo = '', totalT = 0, maxTime = 0, maxTimeInfo = '';
 const fails = [];
@@ -1181,7 +1194,7 @@ if (fails.length) {
   for (const r of fails.slice(0, 60)) console.log(`  R${r.roundId} chart ${r.variant}: finished=${r.finished} seen=${r.seen} caught=${r.caught} t=${r.time.toFixed(1)}s peak=${r.peakSusp.toFixed(0)}% (${r.peakInfo}) wait=${r.waitT.toFixed(1)}s`);
 }
 if (!onlyRound && onlyChart < 0) {
-  check('all 384 levels cleared unseen (seen=0, caught=0)', passed === levels && levels === 384, `${passed}/${levels}`);
+  check('all 64 levels cleared unseen (seen=0, caught=0)', passed === levels && levels === 64, `${passed}/${levels}`);
 }
 
 if (!onlyRound && onlyChart < 0) {

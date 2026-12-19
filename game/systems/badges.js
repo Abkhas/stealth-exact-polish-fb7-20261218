@@ -1,4 +1,4 @@
-// In-round badges: NEAR MISS, IN THE HUSH, CLATTER, SEEN. Each is a timed flag.
+// In-round badges: NEAR MISS, IN COVER, CLATTER, SEEN. Each is a timed flag.
 export function setBadge(S, name, t) {
   S.badges[name] = Math.max(S.badges[name] || 0, t);
 }
@@ -9,7 +9,7 @@ export function updateBadges(S, dt) {
   }
 }
 
-// IN THE HUSH: hidden by shade or the gangplank lee while a warden is close and nobody has SEEN you.
+// IN COVER: hidden by fog or the gangway lee while a warden is close and nobody has SEEN you.
 export function updateHush(S) {
   const p = S.player;
   if (!p.hidden) return;

@@ -1,10 +1,10 @@
-// THE TIDEWATCH LEDGER — a night in the tidewatch customs house. Entry for make.fun's
+// THE EMBERWHARF LEDGER — a night in the Emberwharf charter house. Entry for make.fun's
 // best-stealth-game-20261216-1200. The game is the static ES-module tree in game/ (index.html,
 // styles.css, src/, data/, world/, systems/, actors/, levels/, state/, render/), loaded offline
 // by a desktop browser with no library and no network. This program (Node 22, standard library only) copies game/ and screenshots/ from beside
 // this file to /output and writes /output/dossier.json, the summary the judge reads, with the
-// vendored make.fun library: twelve rounds, 48 wardens, 384 tide-chart levels, 1,152 medals, 20
-// cover kinds, and the BANK-or-CARRY ledger decision at the heart of every round.
+// vendored make.fun library: eight rounds, 24 wardens, 64 night-chart levels, 192 medals, 20
+// cover kinds, and the BANK-or-CARRY charter decision at the heart of every round.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -22,7 +22,7 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 const gameIndex = join(here, 'game', 'index.html');
 if (!existsSync(gameIndex)) {
-  console.error('main.ts: game/index.html is missing; THE TIDEWATCH LEDGER has nothing to hand in');
+  console.error('main.ts: game/index.html is missing; THE EMBERWHARF LEDGER has nothing to hand in');
   process.exit(1);
 }
 
@@ -55,7 +55,7 @@ try {
   process.exitCode = 1;
 }
 if (process.exitCode === undefined) {
-  console.log(`THE TIDEWATCH LEDGER: handed in game/, screenshots/ and dossier.json in ${out}`);
+  console.log(`THE EMBERWHARF LEDGER: handed in game/, screenshots/ and dossier.json in ${out}`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----

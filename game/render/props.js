@@ -69,7 +69,7 @@ export function drawCover(ctx, c) {
       ctx.fillRect(x + 3, y + 4, 5, 3);
       ctx.fillRect(x + w / 2 + 3, y + 4, 5, 3);
       break;
-    case 'ledgerShelf': {
+    case 'folioRack': {
       box(ctx, x + 1, y + 1.5, w - 2, h - 3, '#5a3d22', '#2a1a0c', 'rgba(255,220,160,0.25)');
       const cols = ['#3fe0f0', '#e2c27a', '#c96a5a', '#6aa6ff', '#6ee7a0', '#d9a766', '#b98af0', '#f1e8d4'];
       for (let i = 0; i < 8; i++) {
@@ -83,7 +83,7 @@ export function drawCover(ctx, c) {
     case 'barrel':
       barrel(ctx, cx, cy, 6.6);
       break;
-    case 'cargoNet': {
+    case 'netPile': {
       ctx.strokeStyle = '#b89a6a';
       ctx.lineWidth = 1.2;
       for (let i = 0; i <= 6; i++) {
@@ -107,7 +107,7 @@ export function drawCover(ctx, c) {
       ctx.stroke();
       break;
     }
-    case 'customsLocker':
+    case 'fileCabinet':
       box(ctx, x + 1.5, y + 1.5, w - 3, h - 3, '#3b4a66', '#18202f', 'rgba(200,220,255,0.25)');
       ctx.fillStyle = '#1c2638';
       ctx.fillRect(x + 3, y + 3, w - 6, 4);
@@ -116,7 +116,7 @@ export function drawCover(ctx, c) {
       ctx.fillRect(cx - 1.5, y + 9, 3, 2.5);
       ctx.fillRect(cx - 1.5, y + h - 11, 3, 2.5);
       break;
-    case 'bollard':
+    case 'piling':
       ctx.fillStyle = '#2a3346';
       ctx.beginPath();
       ctx.ellipse(cx, cy + 1, 6, 6.4, 0, 0, TAU);
@@ -133,7 +133,7 @@ export function drawCover(ctx, c) {
       ctx.arc(cx, cy - 1, 1.6, 0, TAU);
       ctx.fill();
       break;
-    case 'capstan':
+    case 'winch':
       ctx.fillStyle = '#5a3d22';
       ctx.beginPath();
       ctx.arc(cx, cy, 6.6, 0, TAU);
@@ -155,7 +155,7 @@ export function drawCover(ctx, c) {
       ctx.arc(cx, cy, 2, 0, TAU);
       ctx.fill();
       break;
-    case 'anchorBlock':
+    case 'ballastBlock':
       box(ctx, x + 1.5, y + 1.5, w - 3, h - 3, '#39435a', '#161c2a', 'rgba(200,220,255,0.22)');
       ctx.strokeStyle = '#e2c27a';
       ctx.lineWidth = 1.6;
@@ -169,7 +169,7 @@ export function drawCover(ctx, c) {
       ctx.arc(cx, cy + 1, 4.2, Math.PI * 0.15, Math.PI * 0.85);
       ctx.stroke();
       break;
-    case 'sailBale':
+    case 'canvasBale':
       box(ctx, x + 1, y + 2, w - 2, h - 4, '#d8cdb4', '#6a5f48', 'rgba(255,255,255,0.4)');
       ctx.strokeStyle = '#8a6a3a';
       ctx.lineWidth = 1.4;
@@ -180,7 +180,7 @@ export function drawCover(ctx, c) {
       ctx.fillStyle = 'rgba(120,100,70,0.35)';
       ctx.fillRect(x + 3, y + h - 6, w - 6, 2);
       break;
-    case 'fishCrate': {
+    case 'saltCrate': {
       box(ctx, x + 1.5, y + 1.5, w - 3, h - 3, '#3f6a7a', '#152b34', 'rgba(200,245,255,0.3)');
       ctx.fillStyle = '#c8dbe4';
       for (let i = 0; i < 3; i++) {
@@ -192,7 +192,7 @@ export function drawCover(ctx, c) {
       ctx.fillRect(x + 3, y + 3, w - 6, 1.4);
       break;
     }
-    case 'cableDrum':
+    case 'ropeDrum':
       ctx.fillStyle = '#6b4a28';
       ctx.beginPath();
       ctx.arc(cx, cy, 6.6, 0, TAU);
@@ -213,7 +213,7 @@ export function drawCover(ctx, c) {
       ctx.arc(cx, cy, 1, 0, TAU);
       ctx.fill();
       break;
-    case 'handcart':
+    case 'trolley':
       box(ctx, x + 2, y + 3, w - 4, h - 7, '#7a5230', '#2a1a0c', 'rgba(255,220,160,0.28)');
       ctx.fillStyle = '#9a6a38';
       ctx.fillRect(x + 4, y + 5, w - 12, 4);
@@ -233,7 +233,7 @@ export function drawCover(ctx, c) {
       ctx.moveTo(x + w - 3, y + 3); ctx.lineTo(x + w + 0.5, y + 0.5);
       ctx.stroke();
       break;
-    case 'dinghy':
+    case 'skiff':
       ctx.fillStyle = '#6a4a2a';
       ctx.beginPath();
       ctx.moveTo(x + 2, cy);
@@ -294,7 +294,7 @@ export function drawCover(ctx, c) {
       ctx.fillRect(x + 4, y + h - 5, 2.5, 4);
       ctx.fillRect(x + w - 6.5, y + h - 5, 2.5, 4);
       break;
-    case 'tideChartTable':
+    case 'chartTable':
       box(ctx, x + 1.5, y + 2.5, w - 3, h - 5, '#7a5a34', '#2a1a0c', 'rgba(255,220,160,0.3)');
       ctx.fillStyle = '#e6dcc0';
       ctx.fillRect(x + 5, y + 4.5, w - 10, h - 9);
@@ -309,7 +309,7 @@ export function drawCover(ctx, c) {
       ctx.arc(x + w - 9, y + 7.5, 1.3, 0, TAU);
       ctx.fill();
       break;
-    case 'floorChart':
+    case 'floorMap':
       ctx.fillStyle = '#d9cfb4';
       ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
       ctx.strokeStyle = '#7a6a4a';

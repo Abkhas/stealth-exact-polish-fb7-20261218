@@ -1,4 +1,4 @@
-// Floors: checker rooms, plank halls, brass thresholds, purple rugs, start anchor and gate landing tint.
+// Floors: checker rooms, plank halls, warm thresholds, purple runner rugs, start anchor and gate landing tint.
 import { T, idx } from '../world/grid.js';
 import { PAL } from '../data/palette.js';
 import { TAU } from '../src/config.js';
@@ -82,16 +82,16 @@ export function drawFloor(ctx, S) {
     }
   }
 
-  // Cyan-tinted landing around the tide gate.
-  const gx = 42 * CELL, gy = 28 * CELL, gw = 4 * CELL, gh = 3 * CELL;
-  const grad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
-  grad.addColorStop(0, 'rgba(63,224,240,0)');
-  grad.addColorStop(1, 'rgba(63,224,240,0.22)');
+  // Cyan-tinted landing around the night gate tower.
+  const gx = 41 * CELL, gy = 24 * CELL, gw = 6 * CELL, gh = 7 * CELL;
+  const grad = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
+  grad.addColorStop(0, 'rgba(79,230,242,0)');
+  grad.addColorStop(1, 'rgba(79,230,242,0.24)');
   ctx.fillStyle = grad;
   ctx.fillRect(gx, gy, gw, gh);
   // Only tint floor cells; re-cover wall cells inside the rectangle.
-  for (let y = 28; y <= 30; y++) {
-    for (let x = 42; x <= 45; x++) {
+  for (let y = 24; y <= 31; y++) {
+    for (let x = 41; x <= 46; x++) {
       if (g.tiles[idx(g, x, y)] === T.WALL) {
         ctx.fillStyle = PAL.wall;
         ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
@@ -100,16 +100,16 @@ export function drawFloor(ctx, S) {
   }
   // Gate door cells: glowing cyan strip.
   for (const c of S.gate.cells) {
-    ctx.fillStyle = 'rgba(63,224,240,0.28)';
+    ctx.fillStyle = 'rgba(79,230,242,0.34)';
     ctx.fillRect(c.x * CELL, c.y * CELL, CELL, CELL);
   }
 
   for (const rug of S.rugs) drawRug(ctx, rug);
 
-  // Start marker: brass ring with an anchor.
+  // Start marker: gold ring with an anchor.
   const sx = S.start.cx * CELL + CELL / 2, sy = S.start.cy * CELL + CELL / 2;
   ctx.save();
-  ctx.strokeStyle = 'rgba(226,194,122,0.85)';
+  ctx.strokeStyle = 'rgba(240,201,122,0.9)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(sx, sy, 10, 0, TAU);

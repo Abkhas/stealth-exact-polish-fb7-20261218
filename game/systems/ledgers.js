@@ -1,4 +1,4 @@
-// Ledgers, the BANK-or-CARRY decision, the desk bell and the tide-gate lock rule.
+// Charters, the BANK-or-CARRY decision, the desk bell and the night-gate lock rule.
 import { TUNE } from '../data/tuning.js';
 import { clamp, dist, fmtMoney } from '../src/math.js';
 import { addRing } from './rings.js';
@@ -11,8 +11,8 @@ export function prizeDeskOf(S) {
   return S.desks.find((d) => d.prize) || null;
 }
 
-// HEIST: the gate opens when the prize ledger leaves its desk.
-// Stealth: the gate opens once any ledger has been banked or is being carried.
+// HEIST: the gate opens when the prize charter leaves its desk.
+// Stealth: the gate opens once any charter has been banked or is being carried.
 export function gateShouldOpen(S) {
   if (S.meta.mode === 'HEIST') {
     const p = prizeDeskOf(S);
@@ -26,7 +26,7 @@ export function refreshGate(S) {
   if (open && !S.gateOpen) {
     S.gateOpen = true;
     S.gateFlash = 1.8;
-    addToast(S, 'TIDE GATE OPEN — run for the sluice!', PAL.cyan, 2.4);
+    addToast(S, 'NIGHT GATE OPEN — run for the exit!', PAL.cyan, 2.4);
     addRing(S, S.gate.x, S.gate.y, 70, 'cyan', 0.7);
   } else if (!open && S.gateOpen) {
     S.gateOpen = false;
@@ -41,7 +41,7 @@ export function takeLedger(S, desk) {
   p.carriedFrom.push(desk.id);
   S.flags.everCarry = true;
   S.lastHeardRoom = desk.roomId;
-  addToast(S, `Ledger lifted — CARRY ${fmtMoney(TUNE.carryValue)} to the tide gate`, PAL.cyan, 2.2);
+  addToast(S, `Charter lifted — CARRY ${fmtMoney(TUNE.carryValue)} to the night gate`, PAL.cyan, 2.2);
   addRing(S, desk.x, desk.y, 30, 'cyan', 0.45);
   refreshGate(S);
   return true;
@@ -91,7 +91,7 @@ export function bankLedger(S, desk) {
   return true;
 }
 
-// A catch sends every carried ledger back to the desk it came from. Banked money is kept.
+// A catch sends every carried charter back to the desk it came from. Banked money is kept.
 export function returnCarried(S) {
   const p = S.player;
   for (const id of p.carriedFrom) {

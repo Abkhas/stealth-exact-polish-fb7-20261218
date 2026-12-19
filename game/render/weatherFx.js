@@ -1,4 +1,4 @@
-// Weather and screen effects: cloud-shade pool (+3s ghost), rain streaks, tide-bell pulse, catch flash, eye flash.
+// Weather and screen effects: fog-bank pool (+3s ghost), squall streaks, harbor-bell pulse, catch flash, lens flash.
 // No text here; cover labels live in boardLabels.js.
 import { TAU } from '../src/config.js';
 import { weatherAt } from '../systems/weather.js';
@@ -75,7 +75,7 @@ export function drawWeatherFx(ctx, S) {
     ctx.stroke();
     ctx.restore();
   }
-  // Tide-bell pulse on the board border.
+  // Harbor-bell pulse on the board border.
   if (W.bell.active) {
     const pulse = 0.5 + 0.5 * Math.sin(S.time * 9);
     ctx.save();
@@ -98,7 +98,7 @@ export function drawWeatherFx(ctx, S) {
     ctx.fillStyle = `rgba(255,60,80,${a * 0.32})`;
     ctx.fillRect(0, 0, BW, BH);
   }
-  // Brass eye flash.
+  // Watch lens flash.
   if (S.eyeFlash > 0) {
     const a = Math.min(1, S.eyeFlash);
     ctx.save();

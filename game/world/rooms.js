@@ -5,7 +5,7 @@ export function themeFor(name) {
   if (/chart|compass|signal|flag|semaphore|sounding|draft|pilot|watch/.test(n)) return 'chart';
   if (/ledger|manifest|index|stack|bind|paper|registry|seal|clerk|tally|ink|copy|reading|bond|duty/.test(n)) return 'ledger';
   if (/lamp|wick|oil|glass|tinder|clock|gear|pendulum|escapement/.test(n)) return 'lamp';
-  if (/vault|strongroom|store|cask|sluice|cellar|stair|hidden|false|sack|parcel|cargo|spare/.test(n)) return 'vault';
+  if (/vault|strongroom|store|cask|gate|cellar|stair|hidden|false|sack|parcel|cargo|spare/.test(n)) return 'vault';
   return 'customs';
 }
 

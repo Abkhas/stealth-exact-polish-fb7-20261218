@@ -1,8 +1,8 @@
-// Actors: big state-ringed wardens, the outlined player, projectiles, bottom-centre toasts and the live prompt.
+// Actors: big state-ringed wardens, the outlined Quill, projectiles, bottom-centre toasts and the live prompt.
 import { TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 import { fillRR, measureTxt, txt } from './text.js';
-import { drawLedger, drawToolIcon } from './icons.js';
+import { drawCharter, drawToolIcon } from './icons.js';
 
 const BW = 784;
 
@@ -49,11 +49,16 @@ function drawWarden(ctx, w) {
   ctx.strokeStyle = 'rgba(255,255,255,0.92)';
   ctx.lineWidth = 2.6;
   ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); ctx.stroke();
-  // Warden hat: dark crown + brass band.
+  // Warden hat: dark crown + brass band, and a small lantern at the hip.
   ctx.fillStyle = '#0e1626';
   ctx.beginPath(); ctx.ellipse(x, y - 4, 11, 4.6, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = PAL.goldBright;
   ctx.fillRect(x - 8, y - 5.1, 16, 2.2);
+  ctx.fillStyle = PAL.amberBright;
+  ctx.beginPath(); ctx.arc(x + 14, y + 6, 3.2, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(6,10,20,0.9)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
 }
 
 export function drawWardens(ctx, S) {
@@ -85,17 +90,17 @@ export function drawPlayer(ctx, S) {
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 3.6;
   ctx.beginPath(); ctx.arc(x, y, 20.5, 0, TAU); ctx.stroke();
-  // Green inner ring: dark under 5, green 3.0.
+  // Mint inner ring: dark under 5, mint 3.0.
   ctx.strokeStyle = 'rgba(6,10,20,0.9)';
   ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = PAL.green;
+  ctx.strokeStyle = PAL.mint;
   ctx.lineWidth = 3.0;
   ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); ctx.stroke();
-  // Teal body.
+  // Teal body for the Quill.
   const g = ctx.createRadialGradient(x - 4.5, y - 4.5, 1, x, y, 14);
-  g.addColorStop(0, '#3fc4bc');
-  g.addColorStop(1, '#17706c');
+  g.addColorStop(0, '#4fe0cf');
+  g.addColorStop(1, '#12706b');
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(x, y, 14, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#0a3634';
@@ -114,10 +119,10 @@ export function drawPlayer(ctx, S) {
   ctx.fillStyle = 'rgba(255,255,255,0.28)';
   ctx.beginPath(); ctx.arc(x - 4.5, y - 4.5, 4.2, 0, TAU); ctx.fill();
 
-  // Carried ledgers float above the rings, centred.
+  // Carried charters float above the rings, centred.
   const n = p.carrying;
   for (let i = 0; i < n; i++) {
-    drawLedger(ctx, x + (i - (n - 1) / 2) * 16, y - 32, 7.2, PAL.cyan, true);
+    drawCharter(ctx, x + (i - (n - 1) / 2) * 16, y - 32, 7.2, PAL.cyan, true);
   }
 
   // Interaction prompt below the player.

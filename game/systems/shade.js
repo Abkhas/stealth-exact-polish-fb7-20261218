@@ -1,4 +1,4 @@
-// Cloud shade: a drifting ellipse that hides the player from distant wardens.
+// Fog bank: a drifting ellipse that hides the Quill from distant wardens.
 export function inShadeEllipse(e, x, y) {
   if (!e) return false;
   const dx = (x - e.x) / e.rx;

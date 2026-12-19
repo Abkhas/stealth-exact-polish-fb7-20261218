@@ -1,4 +1,4 @@
-// The tide bell: every WARY or searching warden, and every warden once the alarm is stirred,
+// The harbor bell: every WARY or searching warden, and every warden once the alarm is stirred,
 // walks to the last-seen room and sweeps it.
 import { TUNE } from '../data/tuning.js';
 import { CELL } from '../world/grid.js';
@@ -9,7 +9,7 @@ import { PAL } from '../data/palette.js';
 export function onBellRing(S) {
   S.bellFlash = TUNE.bellRing;
   S.flags.bellRings = (S.flags.bellRings || 0) + 1;
-  addToast(S, 'TIDE BELL — wardens check the last-seen room', PAL.amber, 2.4);
+  addToast(S, 'HARBOR BELL — wardens check the last-seen room', PAL.amber, 2.4);
   for (const w of S.wardens) {
     if (w.state === 'SEEN') continue;
     const stir = w.state === 'WARY' || w.state === 'SEARCHING' || S.alarm >= TUNE.alarmStir;

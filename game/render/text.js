@@ -62,15 +62,15 @@ export function fillRR(ctx, x, y, w, h, r, fill, stroke, lw = 1) {
   }
 }
 
-// Dark navy panel with a brass edge and a faint top highlight.
+// Deep teal panel with a gold edge and a faint top highlight.
 export function panel(ctx, x, y, w, h, o = {}) {
-  const { fill = '#0c1526', fill2 = '#101b30', edge = '#7d6636', r = 7, hi = true } = o;
+  const { fill = '#0b1a2a', fill2 = '#10263a', edge = '#7a5a2e', r = 7, hi = true } = o;
   const g = ctx.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, fill2);
   g.addColorStop(1, fill);
   fillRR(ctx, x, y, w, h, r, g, edge, 1.5);
   if (hi) {
-    ctx.strokeStyle = 'rgba(201,164,90,0.28)';
+    ctx.strokeStyle = 'rgba(224,181,106,0.3)';
     ctx.lineWidth = 1;
     rr(ctx, x + 2.5, y + 2.5, w - 5, h - 5, Math.max(1, r - 2));
     ctx.stroke();

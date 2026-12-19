@@ -26,6 +26,10 @@ export function routeForRoom(level, key) {
     const m = level.meta2;
     const y0 = m.yB0 + m.botH - 3, y1 = m.yB0 + m.botH - 2;
     cells = ringOf(room.x + 2, y0, room.x + room.w - 3, y1).filter(isRoomFloor);
+  } else if (room.key === 'BR') {
+    // The 72x132 night-gate tower occupies the right edge of the gate landing; keep the ring clear of it.
+    const inset = 2;
+    cells = ringOf(room.x + inset, room.y + inset, room.x + room.w - 6, room.y + room.h - 1 - inset).filter(isRoomFloor);
   } else {
     const inset = room.w >= 8 && room.h >= 7 ? 2 : 1;
     cells = ringOf(room.x + inset, room.y + inset, room.x + room.w - 1 - inset, room.y + room.h - 1 - inset).filter(isRoomFloor);

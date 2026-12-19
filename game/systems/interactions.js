@@ -1,4 +1,4 @@
-// Interaction prompts and edges: tool select, toss, desk (pick / take / bank), lamp pinch / relight, gate.
+// Interaction prompts and edges: tool select, toss, desk (lockpick / take / bank), lamp snuff / relight, gate.
 import { TUNE } from '../data/tuning.js';
 import { dist, fmtMoney } from '../src/math.js';
 import { selectTool } from './tools.js';
@@ -20,10 +20,10 @@ export function handleInteractions(S, input, dt) {
   if (dist(p.x, p.y, S.gate.x, S.gate.y) <= 30) {
     S.pickHold = 0;
     const text = S.gateOpen
-      ? 'TIDE GATE OPEN — step through!'
+      ? 'NIGHT GATE OPEN — step through!'
       : S.meta.mode === 'HEIST'
-        ? 'TIDE GATE LOCKED — lift the vault ledger'
-        : 'TIDE GATE LOCKED — bank or carry a ledger';
+        ? 'NIGHT GATE LOCKED — lift the vault charter'
+        : 'NIGHT GATE LOCKED — bank or carry a charter';
     S.prompt = { text, kind: S.gateOpen ? 'gate' : 'locked' };
     return;
   }
@@ -44,18 +44,18 @@ export function handleInteractions(S, input, dt) {
             S.pickHold = 0;
             S.flags.locksPicked = (S.flags.locksPicked || 0) + 1;
             addRing(S, desk.x, desk.y, 26, 'gold', 0.4);
-            addToast(S, 'Lock picked — ledger desk open', PAL.gold, 1.8);
+            addToast(S, 'Lock picked — charter desk open', PAL.gold, 1.8);
           }
         } else S.pickHold = Math.max(0, S.pickHold - dt * 2);
         S.prompt = { text: `HOLD E — pick lock ${Math.max(0, TUNE.pickTime - S.pickHold).toFixed(1)}s`, kind: 'pick' };
       } else {
         S.pickHold = 0;
-        S.prompt = { text: 'LOCKED — select PICK (3) to crack it', kind: 'locked' };
-        if (input.interactPressed) addToast(S, 'Locked. Select the lock pick (3) first.', PAL.coral, 1.6);
+        S.prompt = { text: 'LOCKED — select LOCKPICK (3) to crack it', kind: 'locked' };
+        if (input.interactPressed) addToast(S, 'Locked. Select the lockpick (3) first.', PAL.coral, 1.6);
       }
     } else if (desk.hasLedger) {
       S.pickHold = 0;
-      S.prompt = { text: `E — take ledger · CARRY ${fmtMoney(TUNE.carryValue)} at the gate`, kind: 'take' };
+      S.prompt = { text: `E — take charter · CARRY ${fmtMoney(TUNE.carryValue)} at the gate`, kind: 'take' };
       if (input.interactPressed) takeLedger(S, desk);
     } else if (p.carrying > 0) {
       S.pickHold = 0;
@@ -76,7 +76,7 @@ export function handleInteractions(S, input, dt) {
   }
   if (lamp) {
     if (lamp.lit) {
-      S.prompt = { text: `E — pinch lamp · dark ${TUNE.lampSnuffTime}s`, kind: 'lamp' };
+      S.prompt = { text: `E — snuff lamp · dark ${TUNE.lampSnuffTime}s`, kind: 'lamp' };
       if (input.interactPressed) snuffLamp(S, lamp, TUNE.lampSnuffTime);
     } else {
       S.prompt = { text: 'E — relight lamp', kind: 'lamp' };

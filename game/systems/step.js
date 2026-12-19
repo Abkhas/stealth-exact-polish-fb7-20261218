@@ -1,16 +1,16 @@
-// One simulation tick. Order: clock -> weather + tide bell -> gangplank -> lamps -> player ->
-// projectiles -> interactions -> wardens -> brass eye -> alarm -> fx -> hush -> gate -> escape -> status.
+// One simulation tick. Order: clock -> weather + harbor bell -> gangway -> lamps -> player ->
+// projectiles -> interactions -> wardens -> watch lens -> alarm -> fx -> cover -> gate -> escape -> status.
 import { TUNE } from '../data/tuning.js';
 import { clamp, dist } from '../src/math.js';
 import { weatherAt } from './weather.js';
-import { onBellRing } from './tideBell.js';
-import { updatePlank } from '../world/gangplank.js';
+import { onBellRing } from './harborBell.js';
+import { updateGangway } from '../world/gangway.js';
 import { updateLamps } from './lamplight.js';
 import { updatePlayer } from '../actors/player.js';
 import { updateProjectiles } from './throwables.js';
 import { handleInteractions } from './interactions.js';
 import { updateWarden } from '../actors/warden.js';
-import { updateEye } from '../actors/brassEye.js';
+import { updateWatchLens } from '../actors/watchLens.js';
 import { updateFx } from './fx.js';
 import { updateHush } from './badges.js';
 import { refreshGate } from './ledgers.js';
@@ -40,13 +40,13 @@ export function step(S, input, dt) {
   if (S.weather.bell.active && !S.prevBellActive) onBellRing(S);
   S.prevBellActive = S.weather.bell.active;
 
-  updatePlank(S);
+  updateGangway(S);
   updateLamps(S, dt);
   updatePlayer(S, input, dt);
   updateProjectiles(S, dt);
   handleInteractions(S, input, dt);
   for (const w of S.wardens) updateWarden(S, w, dt);
-  if (S.eye) updateEye(S, S.eye, dt);
+  if (S.eye) updateWatchLens(S, S.eye, dt);
 
   let rate = 0;
   for (const w of S.wardens) {

@@ -94,8 +94,8 @@ export function buildFloorplan(layoutKey, opts = {}) {
     const sx = opts.side === 'left' ? 10 : 38;
     door(sx, yB0 + 3, 8); door(sx, yB0 + 4, 8);
   }
-  // Tide-gate opening in the bottom wall of the gate landing.
-  door(43, 31, 6); door(44, 31, 6);
+  // Night-gate opening in the bottom wall of the gate landing (under the 72x132 gate tower).
+  door(44, 31, 6); door(45, 31, 6);
 
   const rooms = [
     { id: 0, key: 'TL', x: xL0, y: yT0, w: w0, h: topH, present: true },

@@ -1,4 +1,4 @@
-// Noise rings and cork landing marks.
+// Noise rings and chalk landing marks.
 import { TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 
@@ -27,15 +27,11 @@ export function drawRings(ctx, S) {
     ctx.save();
     ctx.translate(m.x, m.y);
     ctx.rotate(-0.5);
-    ctx.fillStyle = `rgba(217,167,102,${0.35 + a * 0.5})`;
-    ctx.strokeStyle = 'rgba(40,22,8,0.8)';
+    ctx.fillStyle = `rgba(246,238,220,${0.45 + a * 0.5})`;
+    ctx.strokeStyle = 'rgba(40,46,58,0.9)';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(-5, -2.5);
-    ctx.lineTo(4.5, -3.5);
-    ctx.lineTo(5.5, 2.5);
-    ctx.lineTo(-4, 3.5);
-    ctx.closePath();
+    ctx.roundRect(-6, -2.8, 12, 5.6, 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();

@@ -1,4 +1,4 @@
-// Tide-lamps: pinched lamps go dark for a timer, then relight; lamp-lighter wardens relight them sooner.
+// Signal lamps: snuffed lamps go dark for a timer, then relight; lamp-lighter wardens relight them sooner.
 import { TUNE } from '../data/tuning.js';
 import { dist } from '../src/math.js';
 import { addRing } from './rings.js';
@@ -14,7 +14,7 @@ export function snuffLamp(S, lamp, dur) {
   S.flags.everLamp = true;
   S.flags.lampSnuffs = (S.flags.lampSnuffs || 0) + 1;
   addRing(S, lamp.x, lamp.y, 34, 'amber', 0.45);
-  addToast(S, `Lamp pinched — dark for ${Math.round(dur)}s`, PAL.amber, 1.6);
+  addToast(S, `Lamp snuffed — dark for ${Math.round(dur)}s`, PAL.amber, 1.6);
   return true;
 }
 
@@ -26,7 +26,7 @@ export function relightLamp(S, lamp, w) {
   if (w) {
     S.flags.lampRelights = (S.flags.lampRelights || 0) + 1;
     if (w.speechT <= 0) { w.speech = pickSpeech('RELIGHT', S.speechSeq++); w.speechT = 2.0; }
-    addToast(S, `${w.name} relit a tide-lamp`, PAL.amber, 1.6);
+    addToast(S, `${w.name} relit a signal lamp`, PAL.amber, 1.6);
   }
   return true;
 }

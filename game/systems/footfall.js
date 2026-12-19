@@ -1,7 +1,14 @@
-// Footfall noise: radius and suspicion scale with pace, carried ledgers, rugs, rain and the tide bell.
+// Footfall noise: radius and suspicion scale with pace, carried charters, rugs, squalls and the harbor bell.
 import { TUNE } from '../data/tuning.js';
 import { idx } from '../world/grid.js';
 import { emitNoise } from './noise.js';
+
+// Squalls and the harbor bell mask steps; a carried charter makes them louder.
+export function footfallMaskedByRain(S) {
+  const W = S.weather;
+  const mask = (W.rain.active ? TUNE.footRain : 1) * (W.bell.active ? TUNE.bellMask : 1);
+  return { masked: W.rain.active || W.bell.active, multiplier: mask, radius: TUNE.footWalk * mask };
+}
 
 export function footfallParams(S) {
   const p = S.player;

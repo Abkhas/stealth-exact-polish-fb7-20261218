@@ -1,5 +1,5 @@
-// Forecast clock: rain squalls, drifting cloud shade and the tide bell.
-// Every round's 32 tide charts shift the three phases, the shade lane and the patrol start.
+// Forecast clock: squalls, drifting fog banks and the harbor bell.
+// Every round's eight night charts shift the three phases, the fog lane and the patrol start.
 import { TUNE } from '../data/tuning.js';
 
 function cycle(t, first, period, dur, phase) {
@@ -41,8 +41,8 @@ export function forecastRows(w) {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
   return [
-    row('RAIN', w.rain, clock),
-    row('SHADE', w.shade, clock),
-    row('TIDE BELL', w.bell, clock),
+    row('SQUALL', w.rain, clock),
+    row('FOG BANK', w.shade, clock),
+    row('HARBOR BELL', w.bell, clock),
   ];
 }

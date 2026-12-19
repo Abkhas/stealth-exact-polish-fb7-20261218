@@ -1,4 +1,4 @@
-// Throwables: a cork decoy clatters and lures wardens; a lint snuffer snuffs the lamp it lands beside.
+// Throwables: a chalk lure clatters and pulls wardens; a snuffer snuffs the signal lamp it lands beside.
 import { TUNE } from '../data/tuning.js';
 import { isSolidCell, pxToCell, roomIndexAt } from '../world/grid.js';
 import { addSuspicion } from './mind.js';
@@ -9,6 +9,14 @@ import { pickSpeech } from './speech.js';
 import { snuffLamp } from './lamplight.js';
 import { PAL } from '../data/palette.js';
 import { dist } from '../src/math.js';
+
+// Exact suspicion a warden will hold after a chalk lure lands within earshot.
+export function lureBeliefPercent(S, w, tx, ty) {
+  if (!w || w.state === 'SEEN') return 100;
+  const d = Math.hypot(w.x - tx, w.y - ty);
+  if (d > TUNE.corkNoise) return Math.round(w.susp);
+  return Math.min(100, Math.round(w.susp + TUNE.corkSus * (w.kindSpec?.memory ?? 1)));
+}
 
 export function throwTool(S, tool, tx, ty) {
   const p = S.player;
@@ -38,7 +46,7 @@ function landProjectile(S, pr) {
     S.flags.everClatter = true;
     S.flags.corkTosses = (S.flags.corkTosses || 0) + 1;
     if (roomId >= 0) S.lastHeardRoom = roomId;
-    addToast(S, 'CLATTER — cork decoy', PAL.amber, 1.8);
+    addToast(S, 'CLATTER — chalk lure', PAL.amber, 1.8);
     for (const w of S.wardens) {
       if (w.state === 'SEEN') continue;
       if (dist(w.x, w.y, pr.x, pr.y) > TUNE.corkNoise) continue;
@@ -56,7 +64,7 @@ function landProjectile(S, pr) {
   if (best) snuffLamp(S, best, TUNE.lintSnuff);
   else {
     addRing(S, pr.x, pr.y, 22, 'amber', 0.4);
-    addToast(S, 'Lint snuffer landed on bare floor', PAL.muted, 1.6);
+    addToast(S, 'Snuffer landed on bare floor', PAL.muted, 1.6);
   }
 }
 

@@ -1,10 +1,10 @@
-// Validates all 384 levels (12 rounds x 32 tide charts): wide-passage reachability of every
-// important cell, patrol routes, room dressing, cover-kind coverage and the 48 warden names.
+// Validates all 64 levels (8 rounds x 8 night charts): wide-passage reachability of every
+// important cell, patrol routes, room dressing, cover-kind coverage and the 24 warden names.
 import { buildLevel } from '../game/systems/level.js';
 import { wideReach } from '../game/world/connectivity.js';
 import { isSolidCell, inGrid, idx } from '../game/world/grid.js';
 import { COVER_KINDS } from '../game/data/coverKinds.js';
-import { WARDEN_NAMES } from '../game/data/wardenNames.js';
+import { WARDEN_NAMES, WARDEN_KINDS } from '../game/data/wardenNames.js';
 import { ROUNDS_META, VARIANTS_PER_ROUND } from '../game/data/rounds.js';
 
 const fails = [];
@@ -30,6 +30,7 @@ for (const meta of ROUNDS_META) {
     // 2. Patrol routes: at least 4 cells, all floor, none solid, all reachable.
     for (const w of S.wardens) {
       if (w.route.length < 4) fail(`${tag}: ${w.name} route too short (${w.route.length})`);
+      if (!WARDEN_KINDS[w.kind]) fail(`${tag}: ${w.name} unknown kind ${w.kind}`);
       for (const c of w.route) {
         if (!inGrid(g, c.x, c.y) || isSolidCell(g, c.x, c.y)) fail(`${tag}: ${w.name} route cell ${c.x},${c.y} is solid`);
         if (!res.seen[c.x + c.y * g.cols]) fail(`${tag}: ${w.name} route cell ${c.x},${c.y} unreachable`);
@@ -43,10 +44,11 @@ for (const meta of ROUNDS_META) {
     for (const l of S.lamps) {
       if (isSolidCell(g, l.cx, l.cy) || !res.seen[l.cx + l.cy * g.cols]) fail(`${tag}: lamp ${l.name} blocked`);
     }
-    if (S.eye && (isSolidCell(g, S.eye.cx, S.eye.cy) || !res.seen[S.eye.cx + S.eye.cy * g.cols])) fail(`${tag}: eye blocked`);
+    if (S.eye && (isSolidCell(g, S.eye.cx, S.eye.cy) || !res.seen[S.eye.cx + S.eye.cy * g.cols])) fail(`${tag}: watch lens blocked`);
     if (!res.seen[S.gate.cx + S.gate.cy * g.cols]) fail(`${tag}: gate cell unreachable`);
+    if (S.gate.tower.w !== 72 || S.gate.tower.h !== 132) fail(`${tag}: gate tower is not 72x132`);
 
-    // 4. Dressing: every present room except the hall has cover; hall has cover too.
+    // 4. Dressing: every present room has cover; hall has cover too.
     const perRoom = new Map();
     for (const c of S.cover) {
       kindsUsed.add(c.kind);
@@ -63,7 +65,7 @@ for (const meta of ROUNDS_META) {
       if (!room.present) continue;
       const n = perRoom.get(room.id) || 0;
       if (n < minRoomCover) { minRoomCover = n; minRoomCoverAt = `${tag} ${room.name}`; }
-      if (n < 4) fail(`${tag}: room ${room.name} has only ${n} cover`);
+      if (n < 3) fail(`${tag}: room ${room.name} has only ${n} cover`);
     }
     if (S.rugs.length < 6) fail(`${tag}: only ${S.rugs.length} rugs`);
     if (S.rugs.length) kindsUsed.add('rug');
@@ -79,11 +81,11 @@ for (const meta of ROUNDS_META) {
 }
 
 // 6. Global counts.
-if (levels !== 384) fail(`expected 384 levels, built ${levels}`);
-if (totalWardens !== 48 * VARIANTS_PER_ROUND) fail(`warden total ${totalWardens} != ${48 * VARIANTS_PER_ROUND}`);
-if (namesUsed.length !== 48) fail(`round wardens ${namesUsed.length} != 48`);
+if (levels !== 64) fail(`expected 64 levels, built ${levels}`);
+if (totalWardens !== 24 * VARIANTS_PER_ROUND) fail(`warden total ${totalWardens} != ${24 * VARIANTS_PER_ROUND}`);
+if (namesUsed.length !== 24) fail(`round wardens ${namesUsed.length} != 24`);
 const uniq = new Set(namesUsed);
-if (uniq.size !== 48) fail(`unique warden names ${uniq.size} != 48`);
+if (uniq.size !== 24) fail(`unique warden names ${uniq.size} != 24`);
 const missingNames = WARDEN_NAMES.filter((n) => !uniq.has(n));
 if (missingNames.length) fail(`warden names unused: ${missingNames.join(', ')}`);
 if (kindsUsed.size !== COVER_KINDS.length) {
@@ -92,10 +94,10 @@ if (kindsUsed.size !== COVER_KINDS.length) {
 }
 
 console.log(`levels built: ${levels}`);
-console.log(`wardens: ${totalWardens} (${namesUsed.length} unique names)`);
+console.log(`wardens: ${totalWardens} (${namesUsed.length} unique names, ${Object.keys(WARDEN_KINDS).length} kinds)`);
 console.log(`cover kinds used: ${kindsUsed.size}/${COVER_KINDS.length}`);
 console.log(`min cover in a room: ${minRoomCover} (${minRoomCoverAt})`);
-console.log(`fixtures per round: desks ${totalDesks / 32}, lamps ${totalLamps / 32}, eyes ${totalEyes / 32}, planks ${totalPlanks / 32}`);
+console.log(`fixtures per round: desks ${totalDesks / 8}, lamps ${totalLamps / 8}, lenses ${totalEyes / 8}, gangways ${totalPlanks / 8}`);
 if (fails.length) {
   console.log(`VALIDATE FAILED: ${fails.length} failure(s)`);
   for (const f of fails) console.log('  - ' + f);

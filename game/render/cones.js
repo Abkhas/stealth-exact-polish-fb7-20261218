@@ -5,7 +5,7 @@ import { PAL } from '../data/palette.js';
 import { TUNE } from '../data/tuning.js';
 import { raycast } from '../world/collision.js';
 import { sightRange } from '../systems/vision.js';
-import { eyeRange } from '../actors/brassEye.js';
+import { watchLensRange } from '../actors/watchLens.js';
 
 const BW = 784, BH = 528;
 const RAYS = 23;
@@ -43,9 +43,9 @@ export function drawCones(ctx, S) {
   const list = [];
   for (const w of S.wardens) {
     const seen = w.state === 'SEEN';
-    list.push({ kind: 'warden', w, seen, range: sightRange(S, w, S.player), half: TUNE.coneHalf * (seen ? 1.25 : 1) });
+    list.push({ kind: 'warden', w, seen, range: sightRange(S, w, S.player), half: TUNE.coneHalf * (w.kindSpec?.coneHalf ?? 1) * (seen ? 1.25 : 1) });
   }
-  if (S.eye) list.push({ kind: 'eye', eye: S.eye, range: eyeRange(S), half: TUNE.eyeHalf });
+  if (S.eye) list.push({ kind: 'eye', eye: S.eye, range: watchLensRange(S), half: TUNE.eyeHalf });
   // Cap total cone area at one fifth of the board.
   const cap = 0.2 * BW * BH;
   let area = 0;
@@ -62,13 +62,13 @@ export function drawCones(ctx, S) {
     traceFan(ctx, w.x, w.y, pts);
     const grad = ctx.createRadialGradient(w.x, w.y, 4, w.x, w.y, c.range);
     if (c.seen) {
-      grad.addColorStop(0, 'rgba(255,40,50,0.78)');
-      grad.addColorStop(0.55, 'rgba(255,40,50,0.58)');
-      grad.addColorStop(1, 'rgba(255,40,50,0.42)');
+      grad.addColorStop(0, 'rgba(255,40,50,0.86)');
+      grad.addColorStop(0.55, 'rgba(255,40,50,0.66)');
+      grad.addColorStop(1, 'rgba(255,40,50,0.48)');
     } else {
-      grad.addColorStop(0, 'rgba(255,150,20,0.72)');
-      grad.addColorStop(0.55, 'rgba(255,150,20,0.52)');
-      grad.addColorStop(1, 'rgba(255,150,20,0.38)');
+      grad.addColorStop(0, 'rgba(255,166,24,0.82)');
+      grad.addColorStop(0.55, 'rgba(255,150,20,0.62)');
+      grad.addColorStop(1, 'rgba(255,150,20,0.46)');
     }
     ctx.fillStyle = grad;
     ctx.fill();
@@ -98,7 +98,7 @@ function drawEyeCone(ctx, S, c) {
   strokeFan(ctx, hot ? 'rgba(255,240,242,0.95)' : 'rgba(255,248,230,0.95)');
   ctx.restore();
 
-  // Brass eye body.
+  // Watch lens body.
   ctx.save();
   ctx.translate(eye.x, eye.y);
   ctx.fillStyle = '#3a2c18';

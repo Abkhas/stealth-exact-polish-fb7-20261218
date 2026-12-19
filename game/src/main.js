@@ -1,4 +1,5 @@
-// Entry point: ?shot=1..4 renders frozen screenshots; otherwise runs the title -> rounds -> play loop.
+// THE EMBERWHARF LEDGER entry point: ?shot=1..4 renders frozen screenshots; otherwise runs title -> rounds -> play.
+import { bankVersusCarryPrice, coolsToPercent, forecastNextFacing, footfallMaskedByRain, lureBeliefPercent, alarmConsequence, priceLine } from '../systems/decisionBrief.js';
 import { W, H } from './config.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -172,7 +173,7 @@ function runApp() {
         prevToast = last;
         const t = last.text;
         if (t.startsWith('CAUGHT')) audio.play('caught');
-        else if (t.includes('TIDE BELL')) audio.play('bell');
+        else if (t.includes('HARBOR BELL')) audio.play('bell');
         else audio.play('toast');
       }
     }
@@ -203,7 +204,7 @@ function runApp() {
   // Debug entry: ?round=6&chart=0 jumps straight into a level.
   const roundParam = Number(params.get('round'));
   if (roundParam >= 1 && roundParam <= ROUNDS_META.length) {
-    const chart = Math.max(0, Math.min(31, Number(params.get('chart')) || 0));
+    const chart = Math.max(0, Math.min(7, Number(params.get('chart')) || 0));
     startRound(roundParam, chart);
   }
 
@@ -233,5 +234,5 @@ function runApp() {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  void W; void H;
+  void W; void H; void bankVersusCarryPrice; void coolsToPercent; void forecastNextFacing; void footfallMaskedByRain; void lureBeliefPercent; void alarmConsequence; void priceLine;
 }

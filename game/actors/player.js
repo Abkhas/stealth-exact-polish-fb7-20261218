@@ -1,9 +1,9 @@
-// The tide-clerk: movement, footfall, aim and the light/shade state read by warden sight.
+// The Quill: movement, footfall, aim and the light/fog state read by warden sight.
 import { TUNE } from '../data/tuning.js';
 import { CELL, pxToCell } from '../world/grid.js';
 import { moveCircle } from '../world/collision.js';
 import { inShadeEllipse } from '../systems/shade.js';
-import { inPlankLee } from '../world/gangplank.js';
+import { inGangwayLee } from '../world/gangway.js';
 import { emitFootfall } from '../systems/footfall.js';
 
 export function makePlayer(S) {
@@ -51,7 +51,7 @@ export function updatePlayer(S, input, dt) {
   if (p.grace > 0) p.grace = Math.max(0, p.grace - dt);
 
   p.inShade = inShadeEllipse(S.weather.shadeEllipse, p.x, p.y);
-  p.inLee = inPlankLee(S.plank, p.x, p.y);
+  p.inLee = inGangwayLee(S.plank, p.x, p.y);
   let lampLit = false;
   for (const l of S.lamps) {
     if (l.lit && Math.hypot(l.x - p.x, l.y - p.y) <= TUNE.lampRadius) { lampLit = true; break; }

@@ -1,55 +1,48 @@
-// Small vector icons: tools, medals, locks, ledgers, anchors. No emoji, no bitmaps.
+// Small vector icons: priced tools, medals, locks, charters and anchors. No emoji, no bitmaps.
 import { TAU } from '../src/config.js';
 
-export function drawCorkIcon(ctx, cx, cy, s, color = '#d9a766') {
+export function drawChalkIcon(ctx, cx, cy, s, color = '#f6eedc') {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-0.5);
   ctx.fillStyle = color;
-  ctx.strokeStyle = 'rgba(40,22,8,0.9)';
-  ctx.lineWidth = Math.max(1, s * 0.09);
+  ctx.strokeStyle = 'rgba(40,46,58,0.95)';
+  ctx.lineWidth = Math.max(1, s * 0.1);
   ctx.beginPath();
-  ctx.moveTo(-s * 0.55, -s * 0.3);
-  ctx.lineTo(s * 0.45, -s * 0.42);
-  ctx.lineTo(s * 0.58, s * 0.3);
-  ctx.lineTo(-s * 0.42, s * 0.42);
-  ctx.closePath();
+  ctx.roundRect(-s * 0.62, -s * 0.24, s * 1.24, s * 0.48, s * 0.16);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = 'rgba(90,50,18,0.55)';
-  for (const [dx, dy] of [[-0.2, -0.05], [0.15, 0.1], [0.28, -0.18]]) {
-    ctx.beginPath();
-    ctx.arc(dx * s, dy * s, s * 0.07, 0, TAU);
-    ctx.fill();
-  }
+  ctx.fillStyle = 'rgba(70,80,96,0.55)';
+  ctx.fillRect(-s * 0.2, -s * 0.24, s * 0.16, s * 0.48);
   ctx.restore();
 }
 
-export function drawLintIcon(ctx, cx, cy, s, color = '#cfd6e6') {
+export function drawSnufferIcon(ctx, cx, cy, s, color = '#cfd6e6') {
   ctx.save();
   ctx.translate(cx, cy);
+  // Snuffer cap on a short handle.
   ctx.fillStyle = color;
-  ctx.strokeStyle = 'rgba(30,36,52,0.9)';
-  ctx.lineWidth = Math.max(1, s * 0.08);
+  ctx.strokeStyle = 'rgba(30,36,52,0.95)';
+  ctx.lineWidth = Math.max(1, s * 0.09);
   ctx.beginPath();
-  ctx.moveTo(-s * 0.55, s * 0.25);
-  ctx.quadraticCurveTo(-s * 0.5, -s * 0.45, -s * 0.05, -s * 0.2);
-  ctx.quadraticCurveTo(s * 0.2, -s * 0.6, s * 0.45, -s * 0.15);
-  ctx.quadraticCurveTo(s * 0.65, s * 0.2, s * 0.25, s * 0.35);
-  ctx.quadraticCurveTo(-s * 0.1, s * 0.55, -s * 0.55, s * 0.25);
+  ctx.moveTo(-s * 0.5, s * 0.08);
+  ctx.quadraticCurveTo(-s * 0.44, -s * 0.62, 0, -s * 0.62);
+  ctx.quadraticCurveTo(s * 0.44, -s * 0.62, s * 0.5, s * 0.08);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(70,80,104,0.8)';
-  ctx.lineWidth = Math.max(1, s * 0.07);
+  ctx.fillStyle = 'rgba(70,80,104,0.85)';
+  ctx.fillRect(-s * 0.06, s * 0.08, s * 0.12, s * 0.56);
+  ctx.strokeStyle = '#f0c97a';
+  ctx.lineWidth = Math.max(1, s * 0.1);
   ctx.beginPath();
-  ctx.moveTo(-s * 0.25, s * 0.05);
-  ctx.quadraticCurveTo(0, -s * 0.15, s * 0.25, s * 0.05);
+  ctx.moveTo(-s * 0.5, s * 0.08);
+  ctx.lineTo(s * 0.5, s * 0.08);
   ctx.stroke();
   ctx.restore();
 }
 
-export function drawPickIcon(ctx, cx, cy, s, color = '#e2c27a') {
+export function drawLockpickIcon(ctx, cx, cy, s, color = '#f0c97a') {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(0.45);
@@ -69,12 +62,12 @@ export function drawPickIcon(ctx, cx, cy, s, color = '#e2c27a') {
 }
 
 export function drawToolIcon(ctx, tool, cx, cy, s, color) {
-  if (tool === 'cork') drawCorkIcon(ctx, cx, cy, s, color);
-  else if (tool === 'lint') drawLintIcon(ctx, cx, cy, s, color);
-  else drawPickIcon(ctx, cx, cy, s, color);
+  if (tool === 'cork') drawChalkIcon(ctx, cx, cy, s, color);
+  else if (tool === 'lint') drawSnufferIcon(ctx, cx, cy, s, color);
+  else drawLockpickIcon(ctx, cx, cy, s, color);
 }
 
-export function drawLock(ctx, cx, cy, s, color = '#e2c27a', open = false) {
+export function drawLock(ctx, cx, cy, s, color = '#f0c97a', open = false) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.strokeStyle = color;
@@ -96,13 +89,13 @@ export function drawLock(ctx, cx, cy, s, color = '#e2c27a', open = false) {
   ctx.restore();
 }
 
-export function drawLedger(ctx, cx, cy, s, color = '#3fe0f0', glow = false) {
+export function drawCharter(ctx, cx, cy, s, color = '#4fe6f2', glow = false) {
   ctx.save();
   ctx.translate(cx, cy);
   if (glow) {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 2.4);
-    g.addColorStop(0, 'rgba(63,224,240,0.42)');
-    g.addColorStop(1, 'rgba(63,224,240,0)');
+    g.addColorStop(0, 'rgba(79,230,242,0.44)');
+    g.addColorStop(1, 'rgba(79,230,242,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(0, 0, s * 2.4, 0, TAU);
@@ -115,7 +108,7 @@ export function drawLedger(ctx, cx, cy, s, color = '#3fe0f0', glow = false) {
   ctx.rect(-s * 0.85, -s * 0.62, s * 1.7, s * 1.24);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = 'rgba(240,250,252,0.92)';
+  ctx.fillStyle = 'rgba(246,238,220,0.95)';
   ctx.fillRect(-s * 0.66, -s * 0.42, s * 1.32, s * 0.84);
   ctx.strokeStyle = 'rgba(20,60,72,0.55)';
   ctx.lineWidth = Math.max(0.8, s * 0.09);
@@ -125,12 +118,12 @@ export function drawLedger(ctx, cx, cy, s, color = '#3fe0f0', glow = false) {
     ctx.lineTo(s * 0.5, -s * 0.2 + i * s * 0.24);
     ctx.stroke();
   }
-  ctx.fillStyle = '#e2c27a';
+  ctx.fillStyle = '#f0c97a';
   ctx.fillRect(-s * 0.1, -s * 0.62, s * 0.2, s * 1.24);
   ctx.restore();
 }
 
-export function drawAnchor(ctx, cx, cy, s, color = '#c9a45a') {
+export function drawAnchor(ctx, cx, cy, s, color = '#f0c97a') {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.strokeStyle = color;
@@ -155,11 +148,11 @@ export function drawAnchor(ctx, cx, cy, s, color = '#c9a45a') {
 export function drawMedal(ctx, kind, cx, cy, r, on = true) {
   ctx.save();
   ctx.translate(cx, cy);
-  const ring = on ? '#f6dc9c' : '#4a4f60';
-  const face = on ? '#c9a45a' : '#232838';
+  const ring = on ? '#ffe3a8' : '#4a4f60';
+  const face = on ? '#c9974a' : '#232838';
   const ink = on ? '#1a1408' : '#5c6274';
   const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
-  g.addColorStop(0, on ? '#fbe7b4' : '#343a4e');
+  g.addColorStop(0, on ? '#ffeec2' : '#343a4e');
   g.addColorStop(1, face);
   ctx.fillStyle = g;
   ctx.beginPath();

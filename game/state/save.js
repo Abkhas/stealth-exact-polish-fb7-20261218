@@ -1,5 +1,5 @@
 // Guarded localStorage wrapper for campaign progress. Never throws in Node or private mode.
-const KEY = 'twl-save-v1';
+const KEY = 'ewl-save-v1';
 
 export function loadRaw() {
   try {

@@ -1,4 +1,4 @@
-// Tide-lamps: warm glow when lit; dark globe with countdown arc and seconds when pinched.
+// Signal lamps: warm glow when lit; dark globe with countdown arc and seconds when snuffed.
 import { TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 import { TUNE } from '../data/tuning.js';

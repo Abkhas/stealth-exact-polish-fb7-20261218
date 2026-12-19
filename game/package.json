@@ -1,6 +1,6 @@
 {
-  "name": "the-tidewatch-ledger",
+  "name": "the-emberwharf-ledger",
   "private": true,
   "type": "module",
-  "description": "THE TIDEWATCH LEDGER — static ES-module stealth game (1024x640)"
+  "description": "THE EMBERWHARF LEDGER — static ES-module stealth game (1024x640)"
 }

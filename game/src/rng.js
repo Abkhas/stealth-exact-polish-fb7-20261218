@@ -1,4 +1,4 @@
-// Seeded randomness for the 32 tide-chart variants of every round.
+// Seeded randomness for the eight night-chart variants of every round.
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {

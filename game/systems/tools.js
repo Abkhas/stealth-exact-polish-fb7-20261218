@@ -1,4 +1,4 @@
-// Priced tools: cork decoy $25, lint snuffer $150, lock pick $75. Press the tool key to select,
+// Priced tools: chalk lure $25, snuffer $150, lockpick $75. Press the tool key to select,
 // press it again with none left to buy from banked money.
 import { TUNE } from '../data/tuning.js';
 import { fmtMoney } from '../src/math.js';
@@ -6,8 +6,8 @@ import { addToast } from './fx.js';
 import { PAL } from '../data/palette.js';
 
 export const TOOL_ORDER = ['cork', 'lint', 'pick'];
-export const TOOL_NAMES = { cork: 'CORK', lint: 'LINT', pick: 'PICK' };
-export const TOOL_FULL = { cork: 'Cork decoy', lint: 'Lint snuffer', pick: 'Lock pick' };
+export const TOOL_NAMES = { cork: 'CHALK', lint: 'SNUFFER', pick: 'LOCKPICK' };
+export const TOOL_FULL = { cork: 'Chalk lure', lint: 'Lamp snuffer', pick: 'Lockpick' };
 
 export function tryBuyTool(S, tool) {
   const price = TUNE.prices[tool];

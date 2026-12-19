@@ -1,10 +1,11 @@
-// Tide gate: bright cyan portal in the bottom wall, glow shaft and a thick chevroned route arrow.
-// The gate chip itself is drawn by boardLabels.js.
+// Night gate: a 72x132 gold-and-cyan exit tower in the bottom wall, with a fat chevroned route arrow.
 import { TAU } from '../src/config.js';
+import { PAL } from '../data/palette.js';
 import { findPath } from '../world/pathfind.js';
 import { wideCanMove } from '../world/connectivity.js';
+import { txt } from './text.js';
 
-const PX = 672, PY = 474, PW = 64, PH = 46;
+export const GATE_TOWER = { x: 700, y: 396, w: 72, h: 132 };
 
 function routePath(S) {
   const p = S.player;
@@ -16,18 +17,18 @@ function routePath(S) {
   return path;
 }
 
-// Liang-Barsky: first t in [0,1] where segment a->b enters the portal rect.
-function enterT(ax, ay, bx, by) {
+// Liang-Barsky: first t in [0,1] where segment a->b enters the tower rect.
+function enterT(ax, ay, bx, by, r) {
   let t0 = 0, t1 = 1;
   const dx = bx - ax, dy = by - ay;
   const clip = (p, q) => {
     if (p === 0) return q >= 0;
-    const r = q / p;
-    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
-    else { if (r < t0) return false; if (r < t1) t1 = r; }
+    const v = q / p;
+    if (p < 0) { if (v > t1) return false; if (v > t0) t0 = v; }
+    else { if (v < t0) return false; if (v < t1) t1 = v; }
     return true;
   };
-  if (!clip(-dx, ax - PX) || !clip(dx, PX + PW - ax) || !clip(-dy, ay - PY) || !clip(dy, PY + PH - ay)) return -1;
+  if (!clip(-dx, ax - r.x) || !clip(dx, r.x + r.w - ax) || !clip(-dy, ay - r.y) || !clip(dy, r.y + r.h - ay)) return -1;
   return t0;
 }
 
@@ -37,28 +38,26 @@ function drawRoute(ctx, S) {
   if (!path || path.length < 2) return;
   let pts = path.map((c) => ({ x: c.x * 16 + 8, y: c.y * 16 + 8 }));
   pts[0] = { x: S.player.x, y: S.player.y };
-  // Clip the route where it enters the portal rect.
-  let cut = pts.length;
+  const r = GATE_TOWER;
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
-    const inside = b.x >= PX && b.x <= PX + PW && b.y >= PY && b.y <= PY + PH;
+    const inside = b.x >= r.x && b.x <= r.x + r.w && b.y >= r.y && b.y <= r.y + r.h;
     if (inside) {
-      const t = enterT(a.x, a.y, b.x, b.y);
+      const t = enterT(a.x, a.y, b.x, b.y, r);
       if (t >= 0 && t <= 1) pts = [...pts.slice(0, i), { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }];
       else pts = pts.slice(0, i);
-      cut = pts.length;
       break;
     }
   }
   if (pts.length < 2) return;
   const last = pts[pts.length - 1], prev = pts[pts.length - 2];
   const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
-  const main = S.gateOpen ? 'rgba(140,246,255,0.95)' : 'rgba(110,200,214,0.9)';
-  const under = 'rgba(4,10,18,0.8)';
+  const main = S.gateOpen ? 'rgba(150,248,255,0.98)' : 'rgba(120,205,220,0.92)';
+  const under = 'rgba(4,10,18,0.86)';
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  for (const [lw, st] of [[10, under], [5, main]]) {
+  for (const [lw, st] of [[13, under], [6.5, main]]) {
     ctx.strokeStyle = st;
     ctx.lineWidth = lw;
     ctx.beginPath();
@@ -66,10 +65,10 @@ function drawRoute(ctx, S) {
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.stroke();
   }
-  // Chevrons every ~28px along the polyline.
-  let carry = 14;
-  ctx.strokeStyle = main;
-  ctx.lineWidth = 3;
+  // Chevrons every ~26px along the polyline.
+  let carry = 12;
+  ctx.strokeStyle = 'rgba(7,26,38,0.9)';
+  ctx.lineWidth = 3.4;
   ctx.lineCap = 'round';
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
@@ -78,25 +77,25 @@ function drawRoute(ctx, S) {
     if (seg < 0.01) continue;
     const ux = dx / seg, uy = dy / seg;
     let d = carry;
-    while (d < seg - 4) {
+    while (d < seg - 6) {
       const cx = a.x + ux * d, cy = a.y + uy * d;
       ctx.beginPath();
-      ctx.moveTo(cx - ux * 4 - uy * 5, cy - uy * 4 + ux * 5);
-      ctx.lineTo(cx + ux * 3, cy + uy * 3);
-      ctx.lineTo(cx - ux * 4 + uy * 5, cy - uy * 4 - ux * 5);
+      ctx.moveTo(cx - ux * 4 - uy * 5.5, cy - uy * 4 + ux * 5.5);
+      ctx.lineTo(cx + ux * 4, cy + uy * 4);
+      ctx.lineTo(cx - ux * 4 + uy * 5.5, cy - uy * 4 - ux * 5.5);
       ctx.stroke();
-      d += 28;
+      d += 26;
     }
     carry = d - seg;
   }
-  // Arrowhead 16x14 at the clipped end.
+  // Arrowhead 18x16 at the clipped end.
   const tx = last.x + Math.cos(ang) * 2, ty = last.y + Math.sin(ang) * 2;
-  const bx = tx - Math.cos(ang) * 16, by = ty - Math.sin(ang) * 16;
-  for (const [fill, lw] of [[under, 4], [main, 0]]) {
+  const bx = tx - Math.cos(ang) * 18, by = ty - Math.sin(ang) * 18;
+  for (const [fill, lw] of [[under, 5], [main, 0]]) {
     ctx.beginPath();
     ctx.moveTo(tx, ty);
-    ctx.lineTo(bx - Math.sin(ang) * 7, by + Math.cos(ang) * 7);
-    ctx.lineTo(bx + Math.sin(ang) * 7, by - Math.cos(ang) * 7);
+    ctx.lineTo(bx - Math.sin(ang) * 8, by + Math.cos(ang) * 8);
+    ctx.lineTo(bx + Math.sin(ang) * 8, by - Math.cos(ang) * 8);
     ctx.closePath();
     if (lw > 0) { ctx.strokeStyle = fill; ctx.lineWidth = lw; ctx.stroke(); }
     else { ctx.fillStyle = fill; ctx.fill(); }
@@ -104,71 +103,130 @@ function drawRoute(ctx, S) {
   ctx.restore();
 }
 
-function drawPortal(ctx, S) {
-  const open = S.gateOpen;
+function drawTower(ctx, S) {
+  const r = GATE_TOWER;
+  const open = !!S.gateOpen;
   const pulse = 0.5 + 0.5 * Math.sin(S.time * 4);
-  // Cyan glow shaft rising from the portal.
+  const cx = r.x + r.w / 2;
+
+  // Glow shaft rising from the tower.
   ctx.save();
-  const shaftTop = 344;
-  const sg = ctx.createLinearGradient(0, shaftTop, 0, PY + PH);
-  sg.addColorStop(0, 'rgba(63,224,240,0)');
-  sg.addColorStop(0.55, open ? `rgba(63,224,240,${0.10 + pulse * 0.05})` : 'rgba(50,150,170,0.06)');
-  sg.addColorStop(1, open ? `rgba(90,236,250,${0.34 + pulse * 0.10})` : 'rgba(50,150,170,0.16)');
+  const sg = ctx.createLinearGradient(0, 286, 0, r.y + r.h);
+  sg.addColorStop(0, 'rgba(79,230,242,0)');
+  sg.addColorStop(0.58, open ? `rgba(79,230,242,${0.10 + pulse * 0.05})` : 'rgba(50,150,170,0.05)');
+  sg.addColorStop(1, open ? `rgba(110,238,250,${0.32 + pulse * 0.10})` : 'rgba(50,150,170,0.14)');
   ctx.fillStyle = sg;
   ctx.beginPath();
-  ctx.moveTo(PX + 6, PY + 4);
-  ctx.lineTo(PX + 14, shaftTop);
-  ctx.lineTo(PX + PW - 14, shaftTop);
-  ctx.lineTo(PX + PW - 6, PY + 4);
+  ctx.moveTo(r.x + 4, r.y + 6);
+  ctx.lineTo(r.x - 10, 286);
+  ctx.lineTo(r.x + r.w + 10, 286);
+  ctx.lineTo(r.x + r.w - 4, r.y + 6);
   ctx.closePath();
   ctx.fill();
-  // Radial bloom around the portal.
-  const g = ctx.createRadialGradient(PX + PW / 2, PY + PH / 2, 4, PX + PW / 2, PY + PH / 2, 78);
-  g.addColorStop(0, open ? `rgba(80,236,250,${0.60 + pulse * 0.16})` : 'rgba(40,150,170,0.30)');
-  g.addColorStop(1, 'rgba(63,224,240,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(PX - 40, PY - 40, PW + 80, PH + 60);
+  // Radial bloom.
+  const bloom = ctx.createRadialGradient(cx, r.y + r.h - 34, 6, cx, r.y + r.h - 34, 110);
+  bloom.addColorStop(0, open ? `rgba(90,238,250,${0.56 + pulse * 0.16})` : 'rgba(40,150,170,0.24)');
+  bloom.addColorStop(1, 'rgba(79,230,242,0)');
+  ctx.fillStyle = bloom;
+  ctx.fillRect(r.x - 40, r.y - 30, r.w + 80, r.h + 50);
   ctx.restore();
-  // Portal body: rounded rect 64x46.
+
+  // Stone-and-gold tower frame.
   ctx.save();
-  const pg = ctx.createLinearGradient(0, PY, 0, PY + PH);
-  pg.addColorStop(0, open ? '#b8fbff' : '#2f8ea0');
-  pg.addColorStop(0.5, open ? '#3fe0f0' : '#1d6474');
-  pg.addColorStop(1, open ? '#0f7f92' : '#124450');
+  ctx.fillStyle = 'rgba(3,8,14,0.72)';
   ctx.beginPath();
-  const r = 8;
-  ctx.moveTo(PX + r, PY);
-  ctx.arcTo(PX + PW, PY, PX + PW, PY + PH, r);
-  ctx.arcTo(PX + PW, PY + PH, PX, PY + PH, r);
-  ctx.arcTo(PX, PY + PH, PX, PY, r);
-  ctx.arcTo(PX, PY, PX + PW, PY, r);
-  ctx.closePath();
-  ctx.fillStyle = pg;
+  ctx.roundRect(r.x + 3, r.y + 5, r.w, r.h, 12);
   ctx.fill();
-  ctx.strokeStyle = open ? '#e6feff' : '#5fb6c4';
-  ctx.lineWidth = 2.4;
+  const frame = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
+  frame.addColorStop(0, '#17324a');
+  frame.addColorStop(0.5, '#0d2236');
+  frame.addColorStop(1, '#081826');
+  ctx.fillStyle = frame;
+  ctx.beginPath();
+  ctx.roundRect(r.x, r.y, r.w, r.h, 12);
+  ctx.fill();
+  ctx.strokeStyle = open ? '#ffe3a8' : '#b88945';
+  ctx.lineWidth = 3;
   ctx.stroke();
-  // Bars.
-  ctx.fillStyle = 'rgba(6,26,34,0.5)';
-  for (let i = 1; i < 6; i++) ctx.fillRect(PX + i * 10.5 - 1, PY + 4, 2, PH - 8);
+  ctx.strokeStyle = 'rgba(255,227,168,0.42)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(r.x + 4, r.y + 4, r.w - 8, r.h - 8, 9);
+  ctx.stroke();
+
+  // Inner portal.
+  const px = r.x + 8, py = r.y + 10, pw = r.w - 16, ph = r.h - 20;
+  const pg = ctx.createLinearGradient(0, py, 0, py + ph);
   if (open) {
-    // Inward chevrons: step in.
-    ctx.strokeStyle = '#f2feff';
+    pg.addColorStop(0, '#d6fdff');
+    pg.addColorStop(0.34, '#5fe9f4');
+    pg.addColorStop(0.72, '#1a9fb2');
+    pg.addColorStop(1, '#0b4f60');
+  } else {
+    pg.addColorStop(0, '#3d7f90');
+    pg.addColorStop(0.5, '#1d5868');
+    pg.addColorStop(1, '#0e3442');
+  }
+  ctx.fillStyle = pg;
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 8);
+  ctx.fill();
+  ctx.strokeStyle = open ? '#f2feff' : '#78b8c4';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Door bars / open chevrons.
+  if (open) {
+    ctx.strokeStyle = 'rgba(7,38,50,0.7)';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
-    for (const dx of [-13, 13]) {
+    for (const dy of [86, 108]) {
       ctx.beginPath();
-      ctx.moveTo(PX + PW / 2 + dx, PY + 10);
-      ctx.lineTo(PX + PW / 2 + dx * 0.35, PY + PH / 2);
-      ctx.lineTo(PX + PW / 2 + dx, PY + PH - 10);
+      ctx.moveTo(cx - 17, py + dy);
+      ctx.lineTo(cx, py + dy - 10);
+      ctx.lineTo(cx + 17, py + dy);
       ctx.stroke();
     }
+  } else {
+    ctx.fillStyle = 'rgba(5,20,28,0.58)';
+    for (let i = 1; i < 5; i++) ctx.fillRect(px + i * (pw / 5) - 1.5, py + 5, 3, ph - 10);
+    ctx.fillStyle = '#f0c97a';
+    ctx.beginPath();
+    ctx.arc(cx, py + ph / 2, 7, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#132434';
+    ctx.beginPath();
+    ctx.arc(cx, py + ph / 2, 3, 0, TAU);
+    ctx.fill();
+  }
+
+  // EXIT plaque across the middle.
+  ctx.fillStyle = open ? 'rgba(7,27,38,0.92)' : 'rgba(7,20,28,0.9)';
+  ctx.beginPath();
+  ctx.roundRect(r.x + 6, r.y + 48, r.w - 12, 30, 6);
+  ctx.fill();
+  ctx.strokeStyle = open ? '#ffe3a8' : '#8fb6be';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  txt(ctx, 'EXIT', cx, r.y + 68, {
+    size: 21, weight: '800', color: open ? '#fff1c9' : '#b8d6dc', align: 'center', baseline: 'middle',
+  });
+  txt(ctx, 'NIGHT GATE', cx, r.y + 88, {
+    size: 9.5, weight: '800', color: open ? '#bdf8ff' : '#84b4be', align: 'center', baseline: 'middle',
+  });
+
+  // Rivets.
+  for (const [dx, dy] of [[8, 8], [r.w - 8, 8], [8, r.h - 8], [r.w - 8, r.h - 8]]) {
+    ctx.fillStyle = PAL.goldBright;
+    ctx.beginPath();
+    ctx.arc(r.x + dx, r.y + dy, 2.2, 0, TAU);
+    ctx.fill();
   }
   if (S.gateFlash > 0) {
-    ctx.strokeStyle = `rgba(160,250,255,${Math.min(1, S.gateFlash)})`;
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = `rgba(170,250,255,${Math.min(1, S.gateFlash)})`;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arcTo(PX + PW + 3, PY - 3, PX + PW + 3, PY + PH + 3, r);
+    ctx.roundRect(r.x - 4, r.y - 4, r.w + 8, r.h + 8, 14);
     ctx.stroke();
   }
   ctx.restore();
@@ -176,5 +234,5 @@ function drawPortal(ctx, S) {
 
 export function drawGate(ctx, S) {
   drawRoute(ctx, S);
-  drawPortal(ctx, S);
+  drawTower(ctx, S);
 }

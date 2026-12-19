@@ -1,7 +1,7 @@
-// Ledger desks: 26x14 wood desk with brass edge, padlock when locked, glowing ledger when stocked.
+// Charter desks: 26x14 wood desk with gold edge, padlock when locked, glowing charter when stocked.
 import { TAU } from '../src/config.js';
 import { PAL } from '../data/palette.js';
-import { drawLedger, drawLock } from './icons.js';
+import { drawCharter, drawLock } from './icons.js';
 
 export function drawDesk(ctx, S, d) {
   const w = 26, h = 14, x = d.x - w / 2, y = d.y - h / 2;
@@ -28,9 +28,9 @@ export function drawDesk(ctx, S, d) {
     ctx.fillRect(x + 3, y + 2, w - 6, h - 8);
     drawLock(ctx, d.x, d.y - 1.5, 6.2, PAL.goldBright, false);
   } else if (d.hasLedger) {
-    drawLedger(ctx, d.x, d.y - 1.5, 6.4, PAL.cyan, true);
+    drawCharter(ctx, d.x, d.y - 1.5, 6.4, PAL.cyan, true);
   } else {
-    // Empty slot: dashed dark outline showing the ledger is gone.
+    // Empty slot: dashed dark outline showing the charter is gone.
     ctx.strokeStyle = 'rgba(160,210,220,0.45)';
     ctx.lineWidth = 1.2;
     ctx.setLineDash([2.5, 2]);

@@ -1,4 +1,4 @@
-// Dresses every room with themed tall cover, low props, purple rugs and hall clutter.
+// Dresses every room with themed tall cover, low props, purple runner rugs and hall clutter.
 // Tall cover is solid and blocks sight; every placement is checked for wide-passage connectivity.
 import { T, idx, inGrid } from './grid.js';
 import { COVER_BY_ID } from '../data/coverKinds.js';
@@ -7,32 +7,32 @@ import { wideReach } from './connectivity.js';
 
 const THEMES = {
   customs: {
-    tall: ['crate', 'crateStack', 'barrel', 'bollard', 'cargoNet', 'customsLocker', 'handcart', 'capstan', 'anchorBlock', 'mooringPost'],
-    low: ['ropeCoil', 'bench', 'tideChartTable', 'floorChart'],
+    tall: ['crate', 'crateStack', 'barrel', 'piling', 'netPile', 'fileCabinet', 'trolley', 'winch', 'ballastBlock', 'mooringPost'],
+    low: ['ropeCoil', 'bench', 'chartTable', 'floorMap'],
   },
   rope: {
-    tall: ['cargoNet', 'sailBale', 'crate', 'barrel', 'capstan', 'mooringPost', 'dinghy', 'cableDrum'],
-    low: ['ropeCoil', 'bench', 'floorChart', 'ropeCoil'],
+    tall: ['netPile', 'canvasBale', 'crate', 'barrel', 'winch', 'mooringPost', 'skiff', 'ropeDrum'],
+    low: ['ropeCoil', 'bench', 'floorMap', 'ropeCoil'],
   },
   chart: {
-    tall: ['ledgerShelf', 'customsLocker', 'crate', 'handcart', 'cableDrum', 'bollard'],
-    low: ['tideChartTable', 'floorChart', 'bench', 'ropeCoil'],
+    tall: ['folioRack', 'fileCabinet', 'crate', 'trolley', 'ropeDrum', 'piling'],
+    low: ['chartTable', 'floorMap', 'bench', 'ropeCoil'],
   },
   ledger: {
-    tall: ['ledgerShelf', 'ledgerShelf', 'crateStack', 'customsLocker', 'crate', 'handcart'],
-    low: ['bench', 'tideChartTable', 'floorChart'],
+    tall: ['folioRack', 'folioRack', 'crateStack', 'fileCabinet', 'crate', 'trolley'],
+    low: ['bench', 'chartTable', 'floorMap'],
   },
   lamp: {
-    tall: ['barrel', 'crate', 'customsLocker', 'cableDrum', 'crateStack', 'bollard'],
-    low: ['ropeCoil', 'bench', 'floorChart'],
+    tall: ['barrel', 'crate', 'fileCabinet', 'ropeDrum', 'crateStack', 'piling'],
+    low: ['ropeCoil', 'bench', 'floorMap'],
   },
   vault: {
-    tall: ['crate', 'crateStack', 'barrel', 'customsLocker', 'anchorBlock', 'fishCrate', 'cableDrum', 'handcart'],
-    low: ['ropeCoil', 'floorChart', 'bench'],
+    tall: ['crate', 'crateStack', 'barrel', 'fileCabinet', 'ballastBlock', 'saltCrate', 'ropeDrum', 'trolley'],
+    low: ['ropeCoil', 'floorMap', 'bench'],
   },
   hall: {
-    tall: ['crate', 'barrel', 'bollard', 'customsLocker', 'handcart', 'capstan', 'mooringPost', 'crateStack', 'fishCrate'],
-    low: ['bench', 'ropeCoil', 'floorChart', 'tideChartTable'],
+    tall: ['crate', 'barrel', 'piling', 'fileCabinet', 'trolley', 'winch', 'mooringPost', 'crateStack', 'saltCrate'],
+    low: ['bench', 'ropeCoil', 'floorMap', 'chartTable'],
   },
 };
 
@@ -198,7 +198,7 @@ function dressHall(level, rng) {
 
 export function dressLevel(level, rng) {
   const g = level.grid;
-  // Purple rugs at the centre of every room except the long hall.
+  // Purple runner rugs at the centre of every room except the long hall.
   for (const room of level.rooms) {
     if (!room.present || room.key === 'H') continue;
     const rx = room.cx - 1, ry = room.cy - 1;

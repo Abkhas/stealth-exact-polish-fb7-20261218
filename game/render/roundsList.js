@@ -1,4 +1,4 @@
-// Rounds list screen: 12 cards (2 columns x 6 rows) with mode, par, chart and medal progress.
+// Rounds list screen: 8 cards (2 columns x 4 rows) with mode, par, chart and medal progress.
 import { W, H, TAU, FONT_SERIF, TITLE } from '../src/config.js';
 import { PAL } from '../data/palette.js';
 import { ROUNDS_META, VARIANTS_PER_ROUND, TOTAL_LEVELS, TOTAL_MEDALS } from '../data/rounds.js';
@@ -37,7 +37,7 @@ export function renderRounds(ctx, camp, opts = {}) {
   ctx.stroke();
 
   txt(ctx, TITLE, X0, 46, { size: 32, weight: '700', family: FONT_SERIF, color: PAL.goldBright });
-  txt(ctx, `ROUNDS · 12 rounds × ${VARIANTS_PER_ROUND} tide charts = ${TOTAL_LEVELS} levels · ${TOTAL_MEDALS.toLocaleString('en-US')} medals`, X0, 68, {
+  txt(ctx, `ROUNDS · ${ROUNDS_META.length} rounds × ${VARIANTS_PER_ROUND} night charts = ${TOTAL_LEVELS} levels · ${TOTAL_MEDALS} medals`, X0, 68, {
     size: 13.5, weight: '800', color: PAL.cream,
   });
   txt(ctx, 'ESC or L — back to title', W - X0, 46, { size: 13, weight: '800', color: PAL.muted, align: 'right' });

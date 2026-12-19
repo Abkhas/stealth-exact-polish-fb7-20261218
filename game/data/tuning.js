@@ -1,6 +1,6 @@
-// Every number that shapes the eight tide systems and the BANK-or-CARRY decision.
+// Every number that shapes the Emberwharf systems and the BANK-or-CARRY decision.
 export const TUNE = {
-  // Player
+  // Player: the Quill
   playerRadius: 7,
   walkSpeed: 104,
   sneakSpeed: 56,
@@ -10,8 +10,8 @@ export const TUNE = {
   wardenSpeed: 44,
   wardenChaseSpeed: 62,
   wardenTurn: 3.6,
-  coneRange: 175,
-  coneHalf: 0.40,
+  coneRange: 160,
+  coneHalf: 0.36,
   coneRangeLit: 1.12,
   coneRangeRain: 0.88,
   coneRangeAlarm: 1.08,
@@ -53,18 +53,18 @@ export const TUNE = {
   deskBellSus: 15,
   deskBellAlarm: 6,
 
-  // Tide-lamps
+  // Signal lamps
   lampRadius: 52,
   lampPinchRange: 26,
   lampSnuffTime: 12,
   lampLighterRange: 26,
 
-  // Rain squall
+  // Squall
   rainFirst: 18,
   rainPeriod: 30,
   rainDuration: 5,
 
-  // Cloud shade
+  // Fog bank
   shadeFirst: 9,
   shadePeriod: 24,
   shadeDuration: 8,
@@ -72,17 +72,17 @@ export const TUNE = {
   shadeRx: 92,
   shadeRy: 68,
 
-  // Tide bell
+  // Harbor bell
   bellFirst: 30,
   bellPeriod: 52,
   bellRing: 2.5,
   bellMask: 0.5,
 
-  // Gangplank
+  // Sliding gangway
   plankPeriod: 8,
   plankLee: 36,
 
-  // Brass eye
+  // Watch lens
   eyeRange: 150,
   eyeHalf: 0.42,
   eyeSweep: 0.95,
@@ -90,10 +90,10 @@ export const TUNE = {
   eyeRate: 0.9,
   eyeDecay: 0.35,
   eyeAlarm: 9,
-  eyeSus: 30,
+  eyeSus: 34,
   eyeCooldown: 3,
 
-  // Tools
+  // Priced tools
   prices: { cork: 25, lint: 150, pick: 75 },
   startTools: { cork: 2, lint: 0, pick: 1 },
   corkRange: 210,
@@ -104,7 +104,7 @@ export const TUNE = {
   lintRadius: 46,
   pickTime: 1.15,
 
-  // Ledgers and the gate
+  // Charters and the night gate
   bankValue: 180,
   carryValue: 360,
   bellRaise: 15,

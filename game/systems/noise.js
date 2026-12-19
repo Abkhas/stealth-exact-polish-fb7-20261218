@@ -1,5 +1,5 @@
-// Noise events: footfalls, cork clatters and the desk bell.
-// Footfalls nudge suspicion and pull WARY wardens; corks and the bell pull wardens to the sound.
+// Noise events: footfalls, chalk lures and the desk bell.
+// Footfalls nudge suspicion and pull WARY wardens; chalk and the bell pull wardens to the sound.
 import { CELL } from '../world/grid.js';
 import { roomIndexAt } from '../world/grid.js';
 import { dist } from '../src/math.js';

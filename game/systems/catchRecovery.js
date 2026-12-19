@@ -1,5 +1,5 @@
-// Catch and recovery: carried ledgers go back to their desks, banked money stays,
-// the player respawns at the quay with a short grace period and every warden returns to rounds.
+// Catch and recovery: carried charters go back to their desks, banked money stays,
+// the Quill respawns at the stair with a short grace period and every warden returns to rounds.
 import { TUNE } from '../data/tuning.js';
 import { clamp, fmtMoney } from '../src/math.js';
 import { enterOnRounds } from './mind.js';
@@ -22,7 +22,7 @@ export function catchPlayer(S, w) {
   S.flash = { t: 0.55, color: PAL.red };
   S.pickHold = 0;
   if (w) { w.speech = pickSpeech('CAUGHT', S.speechSeq++); w.speechT = 2.4; }
-  addToast(S, `CAUGHT by ${w ? w.name : 'a warden'} — ${had ? `lost ${fmtMoney(lost)} carried` : 'sent back to the quay'}`, PAL.red, 2.6);
+  addToast(S, `CAUGHT by ${w ? w.name : 'a warden'} — ${had ? `lost ${fmtMoney(lost)} carried` : 'sent back to the stair'}`, PAL.red, 2.6);
   for (const o of S.wardens) enterOnRounds(S, o, true);
   refreshGate(S);
 }
